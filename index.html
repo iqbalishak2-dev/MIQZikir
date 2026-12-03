@@ -128,6 +128,8 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .ay .qt{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--ink);opacity:.85}
 .ay .qt b{color:var(--gold);margin-inline-end:6px;font-size:13px}
 .ay.mark{background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:12px;padding-inline:8px}
+@font-face{font-family:'Amiri Quran';src:url(assets/AmiriQuran.ttf) format('truetype');font-display:swap}
+.uth .qa,.uth .bism{font-family:'Amiri Quran','Noto Naskh Arabic',serif;line-height:2.35}
 .notr .qt{display:none}
 .pgbrk{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.02em}
 .pgbrk::before,.pgbrk::after{content:'';flex:1;height:0;border-top:2px dashed color-mix(in srgb,var(--gold) 55%,transparent)}
@@ -255,6 +257,7 @@ textarea{min-height:76px;resize:vertical}
   <div class="rtop">
     <button class="icon" id="rBack" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="rtitle"><b id="rName"></b><small id="rMeta"></small></div>
+    <button class="icon" id="rSc" aria-label="Tukar tulisan Uthmani atau Simple" title="Tulisan">عـ</button>
     <button class="icon" id="rTr" aria-label="Tunjuk/sembunyi terjemahan" title="Terjemahan">Aa</button>
     <button class="icon" id="rMinus" aria-label="Kecilkan tulisan">A−</button>
     <button class="icon" id="rPlus" aria-label="Besarkan tulisan">A+</button>
@@ -351,28 +354,29 @@ async function renderQ(){const L=$('list');if(!QI)L.innerHTML='<p class="empty">
  <form class="qgo" id="qGo"><select id="qGoT" aria-label="Jenis"><option value="p">Muka surat</option><option value="j">Juz</option></select><input id="qGoN" type="number" inputmode="numeric" min="1" max="604" placeholder="1–604" aria-label="Nombor"><button class="btn pri">Pergi</button></form>
  <input class="qsearch" id="qSearch" type="search" placeholder="Cari surah: Yasin, Al-Mulk, 36…" value="${esc(qq)}" aria-label="Cari surah">
  ${mk.length&&!f?`<details class="qmarks" open><summary>🔖 Penanda (${mk.length})</summary>${mk.slice().reverse().map(m=>{const x=idx[m.s-1];return `<button class="qmk" data-sur="${m.s}" data-ay="${m.a}"><b>${esc(x.ms)} : ${m.a}</b><small>${m.p?'Muka surat '+m.p+' · ':''}${esc(m.t||'')}</small></button>`}).join('')}</details>`:''}
- <button class="qdl" id="qDl">${st.qAll===2?'✓ Semua surah tersedia offline':'Muat turun semua untuk offline (~2.8 MB)'}</button></div>`+
+ <button class="qdl" id="qDl">${st.qAll===3?'✓ Semua surah tersedia offline':'Muat turun semua untuk offline (~4.8 MB)'}</button></div>`+
  rows.map(x=>`<button class="sur" data-sur="${x.n}"><span class="no">${x.n}</span><span><b>${esc(x.ms)}</b><small>${esc(x.mk)} · ${x.rev} · ${x.ay} ayat · ms ${x.pg}</small></span><span class="sar">${esc(x.ar.split(' ').slice(1).join(' '))}</span></button>`).join('')+
- '<p class="qsrc">Teks: Tanzil Quran Simple (tanzil.net) · Terjemahan: Abdullah Muhammad Basmeih (via Tanzil)</p>';
+ '<p class="qsrc">Teks Uthmani: Mushaf Madinah (Kompleks Raja Fahd, Hafs) · Teks Simple: Tanzil (tanzil.net) · Terjemahan: Abdullah Muhammad Basmeih · Font: Amiri Quran (OFL)</p>';
  const q=$('qSearch');q.oninput=()=>{qq=q.value;const p=q.selectionStart;renderQ().then(()=>{const n=$('qSearch');if(n){n.focus();n.setSelectionRange(p,p)}})};
  $('qDl').onclick=downloadAll;
  const gt=$('qGoT'),gn=$('qGoN');gt.onchange=()=>{gn.max=gt.value==='p'?604:30;gn.placeholder=gt.value==='p'?'1–604':'1–30'};
  $('qGo').onsubmit=async ev=>{ev.preventDefault();const t=gt.value,v=parseInt(gn.value,10),mx=t==='p'?604:30;if(!(v>=1&&v<=mx)){toast(`Masukkan nombor 1–${mx}`);return}
   const nav=await qNav();if(!nav){toast('Tak dapat muat data. Sambung internet sekali.');return}const [s2,a2]=nav[t][v-1];openSur(s2,a2,t==='p'?'Muka surat '+v:'Juz '+v)}}
 let QN=null;async function qNav(){if(QN)return QN;try{QN=await (await fetch('quran/nav.json')).json()}catch(e){QN=null}return QN}
-async function downloadAll(){const b=$('qDl');if(st.qAll===2){toast('Semua surah sudah tersedia offline');return}let ok=0;
+async function downloadAll(){const b=$('qDl');if(st.qAll===3){toast('Semua surah sudah tersedia offline');return}let ok=0;
  for(let n=1;n<=114;n++){try{const r=await fetch(`quran/${String(n).padStart(3,'0')}.json`);if(r.ok)ok++}catch(e){}if(b)b.textContent=`Memuat turun… ${n}/114`}
- if(ok===114){st.qAll=2;save();toast('Al-Quran tersedia offline')}else toast('Sebahagian gagal ('+ok+'/114). Cuba lagi bila ada internet');if(filter==='quran')renderQ()}
+ if(ok===114){st.qAll=3;save();toast('Al-Quran tersedia offline')}else toast('Sebahagian gagal ('+ok+'/114). Cuba lagi bila ada internet');if(filter==='quran')renderQ()}
 async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];if(!x)return;qOpen=n;
  $('reader').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#quran')location.hash='quran';
  $('rName').textContent=x.ms;$('rMeta').innerHTML=`${esc(x.mk)} · ${x.ay} ayat · ${x.rev}`;
- const B=$('rBody');B.style.setProperty('--qs',(st.qSize||28)+'px');B.classList.toggle('notr',st.qTr===0);B.innerHTML='<p class="empty">Memuatkan…</p>';B.scrollTop=0;
+ const B=$('rBody');B.style.setProperty('--qs',(st.qSize||28)+'px');B.classList.toggle('notr',st.qTr===0);const U=st.qScript!=='s';B.classList.toggle('uth',U);B.innerHTML='<p class="empty">Memuatkan…</p>';B.scrollTop=0;
  let d;try{const r=await fetch(`quran/${String(n).padStart(3,'0')}.json`);d=await r.json()}catch(e){B.innerHTML='<p class="empty">Surah ini belum dimuat turun. Sambung ke internet sekali untuk membukanya.</p>';return}
  if(qOpen!==n)return;
- B.innerHTML=(n!==1&&n!==9?'<p class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>':'')+d.a.map((a,i)=>{const P=d.p?d.p[i]:0,J=d.j?d.j[i]:0,pp=i?d.p[i-1]:-1,pj=i?d.j[i-1]:-1,bm=isMark(n,i+1);
+ const TX=U&&d.u?d.u:d.a;
+ B.innerHTML=(n!==1&&n!==9?`<p class="bism">${U?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ':'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'}</p>`:'')+TX.map((a,i)=>{const P=d.p?d.p[i]:0,J=d.j?d.j[i]:0,pp=i?d.p[i-1]:-1,pj=i?d.j[i-1]:-1,bm=isMark(n,i+1);
   const div=P&&P!==pp?`<div class="pgbrk${J!==pj&&(i>0||jStart(n,J))?' juz':''}"><span>${J!==pj&&(i>0||jStart(n,J))?'Juz '+J+' · ':''}Muka surat ${P}</span></div>`:'';
   return div+`<div class="ay${bm?' bm':''}" id="ay${i+1}" data-a="${i+1}" data-p="${P}"><p class="qa">${esc(a)}<span class="qn">${AR(i+1)}</span></p><p class="qt"><b>${i+1}</b>${esc(d.t[i])}</p><button class="bmk" data-bm="${i+1}" aria-label="Penanda ayat ${i+1}" aria-pressed="${bm}">${bm?'🔖 Ditanda':'🔖 Tanda'}</button></div>`}).join('')+
-  `<div class="rnav">${n>1?`<button data-go="${n-1}">‹ ${esc(idx[n-2].ms)}</button>`:'<span></span>'}${n<114?`<button data-go="${n+1}">${esc(idx[n].ms)} ›</button>`:''}</div><p class="qsrc">Teks: Tanzil Quran Simple · Terjemahan: Basmeih</p>`;
+  `<div class="rnav">${n>1?`<button data-go="${n-1}">‹ ${esc(idx[n-2].ms)}</button>`:'<span></span>'}${n<114?`<button data-go="${n+1}">${esc(idx[n].ms)} ›</button>`:''}</div><p class="qsrc">${U?'Teks Uthmani: Mushaf Madinah (Hafs)':'Teks Simple: Tanzil'} · Terjemahan: Basmeih</p>`;
  if(ay>1){const el=$('ay'+ay);if(el){el.classList.add('mark');const br=el.previousElementSibling;B.scrollTop=(br&&br.classList.contains('pgbrk')?br:el).offsetTop-B.offsetTop-16}}if(lbl)toast(lbl+' · '+x.ms+' ayat '+(ay||1))
  qD=d;st.qLast={s:n,a:ay||1,p:d.p?d.p[(ay||1)-1]:0};save()}
 function closeR(){if(location.hash==='#quran')history.back();else hideR()}
@@ -383,6 +387,7 @@ $('rBody').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if
   if(k>=0){M.splice(k,1);toast('Penanda dibuang')}else{M.push({s:qOpen,a,p:qD.p?qD.p[a-1]:0,t:(qD.t[a-1]||'').slice(0,70)});toast('Ayat '+a+' ditanda')}
   save();const on=k<0;el.classList.toggle('bm',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔖 Ditanda':'🔖 Tanda'}});
 $('rBack').onclick=closeR;
+$('rSc').onclick=()=>{st.qScript=st.qScript==='s'?'u':'s';save();toast(st.qScript==='s'?'Tulisan Simple (imla\'i)':'Tulisan Uthmani');if(qOpen){const B=$('rBody'),k=B.scrollTop;openSur(qOpen,(st.qLast||{}).a||1)}};
 $('rTr').onclick=()=>{st.qTr=st.qTr===0?1:0;save();$('rBody').classList.toggle('notr',st.qTr===0);toast(st.qTr===0?'Terjemahan disembunyikan':'Terjemahan dipaparkan')};
 const qs=d=>{st.qSize=Math.max(20,Math.min(44,(st.qSize||28)+d));save();$('rBody').style.setProperty('--qs',st.qSize+'px')};
 $('rMinus').onclick=()=>qs(-2);$('rPlus').onclick=()=>qs(2);
