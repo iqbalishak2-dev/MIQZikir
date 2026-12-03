@@ -104,7 +104,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toggle{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}.toggle input{width:22px;height:22px}
 .gcal{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);text-decoration:none;font-size:14px;margin-top:8px}
-.tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
+.tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tabs button{flex-direction:column;justify-content:center;gap:2px!important;padding:6px 4px!important;border-radius:14px!important;font-size:12.5px!important;min-height:58px;white-space:nowrap}.tabs .ico{width:24px;height:24px}
 .qtools{display:grid;gap:10px;margin-bottom:12px}
 .qsearch{font-size:16px}
 .qgo{display:grid;grid-template-columns:auto 1fr auto;gap:8px}.qgo select{font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.qgo .btn{min-height:44px}
@@ -115,6 +115,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .sur .no{width:40px;height:40px;display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--bg));clip-path:polygon(50% 0,64% 14%,85% 15%,86% 36%,100% 50%,86% 64%,85% 85%,64% 86%,50% 100%,36% 86%,15% 85%,14% 64%,0 50%,14% 36%,15% 15%,36% 14%)}
 .sur b{display:block;font-size:16px}.sur small{color:var(--mute);font-size:12.5px}
 .sur .sar{font-family:'Noto Naskh Arabic',serif;font-size:20px;color:var(--ink);white-space:nowrap}
+.qpage{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:4}.qpage.on{display:flex}.qpbody{padding-top:16px}
 .reader{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
 .reader.on{display:flex}
 .rtop{display:flex;align-items:center;gap:2px;padding:8px 8px;border-bottom:1px solid var(--line);max-width:760px;width:100%;margin:0 auto}
@@ -254,6 +255,14 @@ textarea{min-height:76px;resize:vertical}
   </div>
 </section>
 
+<section class="qpage" id="qpage" aria-label="Al-Quran">
+  <div class="rtop">
+    <button class="icon" id="qpBack" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <img src="assets/rehal.webp" alt="" style="width:34px;height:34px">
+    <div class="rtitle"><b>Al-Quran</b><small>114 surah · 30 juz · 604 muka surat</small></div>
+  </div>
+  <div class="rbody qpbody"><div class="list" id="qList"></div></div>
+</section>
 <section class="reader" id="reader" aria-label="Bacaan Al-Quran">
   <div class="rtop">
     <button class="icon" id="rBack" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -318,7 +327,7 @@ function load(){try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
  if(added)save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Tak dapat simpan dalam peranti ini')}}
 load();
-let filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
+let qpOpen=false,filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
 const isMark=(s,a)=>(st.qMarks||[]).some(m=>m.s===s&&m.a===a);
 const jStart=(n,J)=>QI&&(n===1||QI[n-2]&&QI[n-2].jl!==J);
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -336,7 +345,7 @@ function render(){
  $('sumStk').textContent=k?`Istiqamah ${k} hari berturut`:'Capai 1 target untuk mula istiqamah'}$('sumTotal').textContent=total.toLocaleString('ms-MY')+' zikir hari ini';
  $('sumBar').style.width=(all.length?done/all.length*100:0)+'%';
  $('tAll').setAttribute('aria-pressed',filter==='all');$('tFav').setAttribute('aria-pressed',filter==='fav');
- $('tDoa').setAttribute('aria-pressed',filter==='doa');$('tQur').setAttribute('aria-pressed',filter==='quran');if(filter==='quran'){$('btnAdd').style.display='none';$('remind').innerHTML='';renderQ();return}$('btnAdd').style.display=filter==='doa'?'none':'';
+ $('tDoa').setAttribute('aria-pressed',filter==='doa');$('tQur').setAttribute('aria-pressed',filter==='quran');$('btnAdd').style.display=filter==='doa'?'none':'';
  if(filter==='doa'){$('list').innerHTML=DOA.map((d,i)=>`<article class="doa"><h3><img class="ico" src="assets/${i===0?'rehal':'doa'}.webp" alt="">${esc(d.t)}</h3><p class="ar">${esc(d.ar)}</p><p class="rm">${esc(d.rumi)}</p><p class="mk">${esc(d.mk)}</p>${d.nota?`<p class="nt">${esc(d.nota)}</p>`:''}<div class="ft"><span class="src">${esc(d.src)}</span><button class="cp" data-doa="${i}">Salin</button></div></article>`).join('');return}
  renderRemind();
  const rows=all.filter(z=>filter==='all'||z.fav);
@@ -346,7 +355,9 @@ function render(){
   :`<div class="empty"><img src="assets/${filter==='fav'?'bulan':'sejadah'}.webp" alt=""><p>${filter==='fav'?'Belum ada kegemaran. Buka zikir dan tekan ☆.':'Tiada zikir. Tekan + Tambah zikir.'}</p></div>`);
 }
 async function qIndex(){if(QI)return QI;try{const r=await fetch('quran/index.json');QI=await r.json()}catch(e){QI=null}return QI}
-async function renderQ(){const L=$('list');if(!QI)L.innerHTML='<p class="empty">Memuatkan senarai surah…</p>';const idx=await qIndex();if(filter!=='quran')return;
+function openQP(){qpOpen=true;$('qpage').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#alquran')location.hash='alquran';renderQ()}
+function hideQP(){qpOpen=false;$('qpage').classList.remove('on');document.body.style.overflow='';render()}
+async function renderQ(){const L=$('qList');if(!QI)L.innerHTML='<p class="empty">Memuatkan senarai surah…</p>';const idx=await qIndex();if(!qpOpen)return;
  if(!idx){L.innerHTML='<p class="empty">Tak dapat muat senarai surah. Pastikan ada internet untuk kali pertama.</p>';return}
  const last=st.qLast,ls=last&&idx[last.s-1];
  const nz=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),f=nz(qq),rows=idx.filter(x=>!f||String(x.n)===f||nz(x.ms).includes(f)||nz(x.nm).includes(f)||nz(x.mk).includes(f)||nz(x.en).includes(f));
@@ -366,7 +377,7 @@ async function renderQ(){const L=$('list');if(!QI)L.innerHTML='<p class="empty">
 let QN=null;async function qNav(){if(QN)return QN;try{QN=await (await fetch('quran/nav.json')).json()}catch(e){QN=null}return QN}
 async function downloadAll(){const b=$('qDl');if(st.qAll===3){toast('Semua surah sudah tersedia offline');return}let ok=0;
  for(let n=1;n<=114;n++){try{const r=await fetch(`quran/${String(n).padStart(3,'0')}.json`);if(r.ok)ok++}catch(e){}if(b)b.textContent=`Memuat turun… ${n}/114`}
- if(ok===114){st.qAll=3;save();toast('Al-Quran tersedia offline')}else toast('Sebahagian gagal ('+ok+'/114). Cuba lagi bila ada internet');if(filter==='quran')renderQ()}
+ if(ok===114){st.qAll=3;save();toast('Al-Quran tersedia offline')}else toast('Sebahagian gagal ('+ok+'/114). Cuba lagi bila ada internet');if(qpOpen)renderQ()}
 async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];if(!x)return;qOpen=n;
  $('reader').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#quran')location.hash='quran';
  $('rName').textContent=x.ms;$('rMeta').innerHTML=`${esc(x.mk)} · ${x.ay} ayat · ${x.rev}`;
@@ -381,13 +392,15 @@ async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];
  if(ay>1){const el=$('ay'+ay);if(el){el.classList.add('mark');const br=el.previousElementSibling;B.scrollTop=(br&&br.classList.contains('pgbrk')?br:el).offsetTop-B.offsetTop-16}}if(lbl)toast(lbl+' · '+x.ms+' ayat '+(ay||1))
  qD=d;st.qLast={s:n,a:ay||1,p:d.p?d.p[(ay||1)-1]:0};save()}
 function closeR(){if(location.hash==='#quran')history.back();else hideR()}
-function hideR(){$('reader').classList.remove('on');document.body.style.overflow='';qOpen=null;if(filter==='quran')renderQ()}
+function hideR(){$('reader').classList.remove('on');document.body.style.overflow=qpOpen?'hidden':'';qOpen=null;if(qpOpen)renderQ()}
 {let tm;$('rBody').addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!qOpen)return;const B=$('rBody'),top=B.scrollTop+40;let a=1,p=0;for(const el of B.querySelectorAll('.ay')){if(el.offsetTop-B.offsetTop<=top){a=+el.dataset.a;p=+el.dataset.p}else break}st.qLast={s:qOpen,a,p};save()},250)})}
 $('rBody').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){openSur(+g.dataset.go,1);return}
  const b=e.target.closest('[data-bm]');if(b&&qOpen&&qD){const a=+b.dataset.bm,M=st.qMarks=st.qMarks||[],k=M.findIndex(m=>m.s===qOpen&&m.a===a),el=$('ay'+a);
   if(k>=0){M.splice(k,1);toast('Penanda dibuang')}else{M.push({s:qOpen,a,p:qD.p?qD.p[a-1]:0,t:(qD.t[a-1]||'').slice(0,70)});toast('Ayat '+a+' ditanda')}
   save();const on=k<0;el.classList.toggle('bm',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔖 Ditanda':'🔖 Tanda'}});
 $('rBack').onclick=closeR;
+$('qpBack').onclick=()=>{if(location.hash==='#alquran')history.back();else hideQP()};
+$('qList').addEventListener('click',e=>{const su=e.target.closest('[data-sur]');if(su)openSur(+su.dataset.sur,+(su.dataset.ay||1))});
 $('rSc').onclick=()=>{st.qScript=st.qScript==='s'?'u':'s';save();toast(st.qScript==='s'?'Tulisan Simple (imla\'i)':'Tulisan Uthmani');if(qOpen){const B=$('rBody'),k=B.scrollTop;openSur(qOpen,(st.qLast||{}).a||1)}};
 $('rTr').onclick=()=>{st.qTr=st.qTr===0?1:0;save();$('rBody').classList.toggle('notr',st.qTr===0);toast(st.qTr===0?'Terjemahan disembunyikan':'Terjemahan dipaparkan')};
 const qs=d=>{st.qSize=Math.max(20,Math.min(44,(st.qSize||28)+d));save();$('rBody').style.setProperty('--qs',st.qSize+'px')};
@@ -406,8 +419,8 @@ function openSet(k){const def=SETS.find(x=>x.id===k);if(!def)return;set={def,i:0
 function openC(id){set=null;cur=st.zikir.find(z=>z.id===id);if(!cur)return;$('counter').classList.add('on');document.body.style.overflow='hidden';drawC();if(location.hash!=='#kaunter')location.hash='kaunter'}
 function hideC(){$('counter').classList.remove('on');document.body.style.overflow='';cur=null;set=null;render()}
 function closeC(){if(location.hash==='#kaunter')history.back();else hideC()}
-window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&qOpen)hideR()});
-if(location.hash==='#kaunter'||location.hash==='#panel'||location.hash==='#quran')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&qOpen)hideR();if(h!=='#alquran'&&h!=='#quran'&&h!=='#panel'&&qpOpen)hideQP()});
+if(['#kaunter','#panel','#quran','#alquran'].includes(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 function drawC(){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
  $('cAr').textContent=cur.ar;$('cAr').style.fontSize=cur.ar.length>90?'22px':'';$('cRm').style.fontSize=(cur.maksud||cur.rumi).length>120?'14px':'';$('cKel').innerHTML=cur.kel?'<b>Manfaat:</b> '+esc(cur.kel):'';$('cSrc').textContent=cur.src||'';$('cRm').textContent=cur.maksud||cur.rumi;$('cN').textContent=n;$('cT').textContent='/ '+cur.target;
  const B=Math.min(t,33),f=n>=t?B:Math.floor(p*B),br=Math.min(8,Math.PI*88/B*.62);let g='';
@@ -441,7 +454,7 @@ $('cInfo').onclick=()=>info(cur);
 $('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
 $('list').addEventListener('click',async e=>{const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const su=e.target.closest('[data-sur]');if(su){openSur(+su.dataset.sur,+(su.dataset.ay||1));return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
-$('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=()=>{filter='quran';render()};
+$('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=openQP;
 $('btnAdd').onclick=()=>form(null);
 $('btnSet').onclick=settings;
 const dlg=$('dlg'),pane=$('pane');
