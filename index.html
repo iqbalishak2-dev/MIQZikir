@@ -74,6 +74,35 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .doa .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .doa .src{font-size:13px}
 .doa .cp{border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;min-height:40px}
+.setrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.setc{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.setc img{width:40px;height:40px;object-fit:contain}
+.setc b{display:block;font-size:15px;line-height:1.25}.setc small{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.setc.done{border-color:var(--ok)}.setc.done small{color:var(--ok)}
+.remind{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:16px;padding:10px 12px;margin:0 0 12px}
+.remind img{width:36px;height:36px}.remind p{margin:0;flex:1;font-size:14px;line-height:1.35}.remind p b{display:block}
+.remind button{border-radius:10px;padding:0 14px;background:var(--deep);color:#efe8d6;font-weight:600;font-size:14px}
+.remind .x{background:none;color:var(--mute);padding:0 6px;font-size:20px}
+.sumlink{display:inline-block;margin-top:8px;color:#efe8d6;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-size:17px}.cal-h button{width:44px;font-size:20px;border-radius:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .wd{font-size:12px;color:var(--mute);padding:4px 0}
+.cal button{aspect-ratio:1;min-height:0;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);border:1px solid transparent}
+.cal .l1{background:color-mix(in srgb,var(--gold) 22%,var(--bg))}
+.cal .l2{background:var(--gold);color:#1a1405;font-weight:600}
+.cal .l3{background:var(--ok);color:#fff;font-weight:700}
+.cal .td{border-color:var(--ink)}.cal .sel{outline:2px solid var(--ink);outline-offset:1px}
+.cal .fut{opacity:.35}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-inline-end:4px}
+.dlist{margin:6px 0 0;padding:0;list-style:none;font-size:14px}.dlist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.dlist li span:first-child{flex:1;min-width:0}
+.dlist li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mstat div{background:var(--bg);border-radius:12px;padding:10px}.mstat b{display:block;font-size:22px}.mstat small{color:var(--mute);font-size:12.5px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}.toggle input{width:22px;height:22px}
+.gcal{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);text-decoration:none;font-size:14px;margin-top:8px}
 .empty{text-align:center;color:var(--mute);padding:32px 8px}
 .add{position:fixed;right:max(16px,calc(50% - 264px));bottom:20px;height:56px;padding:0 22px;border-radius:999px;background:var(--gold);color:#1a1405;font-weight:700;box-shadow:0 6px 20px rgb(0 0 0/.18)}
 /* skrin kaunter */
@@ -132,17 +161,18 @@ textarea{min-height:76px;resize:vertical}
   <header class="hero">
     <img class="hero-img" src="assets/hero.webp" alt="" width="1200" height="600">
     <div class="hero-t"><h1>Zikirku</h1><p class="date" id="date"></p><p class="greet" id="greet"></p></div>
-    <button class="icon" id="btnSet" aria-label="Tetapan dan backup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="icon" id="btnSet" aria-label="Tetapan, peringatan dan backup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <section class="sum" aria-live="polite">
     <div><b id="sumDone">0/0</b><small>target capai</small></div>
-    <div><small id="sumTotal">0 zikir hari ini</small><div class="bar"><i id="sumBar" style="width:0"></i></div><small class="stk" id="sumStk"></small></div>
+    <div><small id="sumTotal">0 zikir hari ini</small><div class="bar"><i id="sumBar" style="width:0"></i></div><small class="stk" id="sumStk"></small><button class="sumlink" id="btnHist">Lihat sejarah ›</button></div>
   </section>
   <div class="tabs" role="group" aria-label="Tapis">
     <button id="tAll" aria-pressed="true"><img class="ico" src="assets/tasbih.webp" alt="">Zikir</button>
     <button id="tFav" aria-pressed="false"><img class="ico" src="assets/bulan.webp" alt="">Kegemaran</button>
     <button id="tDoa" aria-pressed="false"><img class="ico" src="assets/doa.webp" alt="">Doa</button>
   </div>
+  <div id="remind"></div>
   <div class="list" id="list"></div>
 </div>
 <button class="add" id="btnAdd">+ Tambah zikir</button>
@@ -209,6 +239,11 @@ const DOA=[
 {t:'Doa berlindung daripada beban hutang',ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ',rumi:"Allahumma inni a'uzu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dhala'id-dain, wa ghalabatir-rijal",mk:'Ya Allah, aku berlindung kepada-Mu daripada rasa gelisah dan sedih, lemah dan malas, bakhil dan pengecut, beban hutang dan dikuasai orang lain.',src:'Sahih al-Bukhari 6369 · doa yang sering dibaca Nabi ﷺ'}
 ];
 const TASBIH=(()=>{let g='';for(let i=0;i<20;i++){const a=-Math.PI/2+(i+.5)/20*2*Math.PI;g+=`<circle cx="${(60+34*Math.cos(a)).toFixed(1)}" cy="${(48+34*Math.sin(a)).toFixed(1)}" r="5" fill="${i%5?'var(--ring)':'var(--gold)'}" stroke="var(--line)"/>`}return `<svg width="120" height="130" viewBox="0 0 120 130" aria-hidden="true"><circle cx="60" cy="48" r="34" fill="none" stroke="var(--line)"/>${g}<path d="M60 82v18" stroke="var(--gold)" stroke-width="2"/><path d="M60 98l-8 24h16z" fill="var(--gold)" opacity=".8"/></svg>`})();
+const SETS=[
+{id:'solat',t:'Selepas solat',ico:'sejadah',steps:[['s1',33],['s2',33],['s3',33],['s6',1]],kel:'Tasbih 33, tahmid 33, takbir 33, dan tahlil 1 menjadi 100: diampunkan kesalahan walaupun sebanyak buih di lautan.',src:'Sahih Muslim, no. 597'},
+{id:'tidur',t:'Sebelum tidur',ico:'bulan',steps:[['s1',33],['s2',33],['s3',34]],kel:'Nabi ﷺ mengajar Ali dan Fatimah r.a. membaca tasbih 33, tahmid 33 dan takbir 34 sebelum tidur; ia lebih baik bagi mereka daripada seorang pembantu.',src:'Sahih al-Bukhari 3113; Sahih Muslim 2727'}
+];
+const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -221,7 +256,8 @@ function load(){try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
  if(added)save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Tak dapat simpan dalam peranti ini')}}
 load();
-let filter='all',cur=null,day=today();
+let filter='all',cur=null,day=today(),set=null;
+if(!st.rem)st.rem={on:true,pagi:'06:30',petang:'18:30'};if(!st.sets)st.sets={};
 const cnt=id=>(st.days[day]||{})[id]||0;
 function setCnt(id,n){(st.days[day]=st.days[day]||{})[id]=Math.max(0,n);save()}
 function ring(p,r){const c=2*Math.PI*r;return `<svg class="mini" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--ring)" stroke-width="5"/><circle cx="26" cy="26" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--gold)'}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-Math.min(p,1))).toFixed(1)}"/>${p>=1?'<path d="M19 26l5 5 9-10" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`}
@@ -237,27 +273,46 @@ function render(){
  $('tAll').setAttribute('aria-pressed',filter==='all');$('tFav').setAttribute('aria-pressed',filter==='fav');
  $('tDoa').setAttribute('aria-pressed',filter==='doa');$('btnAdd').style.display=filter==='doa'?'none':'';
  if(filter==='doa'){$('list').innerHTML=DOA.map((d,i)=>`<article class="doa"><h3><img class="ico" src="assets/${i===0?'rehal':'doa'}.webp" alt="">${esc(d.t)}</h3><p class="ar">${esc(d.ar)}</p><p class="rm">${esc(d.rumi)}</p><p class="mk">${esc(d.mk)}</p>${d.nota?`<p class="nt">${esc(d.nota)}</p>`:''}<div class="ft"><span class="src">${esc(d.src)}</span><button class="cp" data-doa="${i}">Salin</button></div></article>`).join('');return}
+ renderRemind();
  const rows=all.filter(z=>filter==='all'||z.fav);
- $('list').innerHTML=rows.length?rows.map(z=>{const n=cnt(z.id),p=z.target?n/z.target:0;
+ const sets=filter==='all'?`<div class="setrow">${SETS.map(x=>{const dn=(st.sets[day]||{})[x.id];return `<button class="setc${dn?' done':''}" data-set="${x.id}"><img src="assets/${x.ico}.webp" alt=""><span><b>${x.t}</b><small>${dn?'Selesai hari ini ✓':x.steps.map(p=>p[1]).join(' · ')}</small></span></button>`}).join('')}</div>`:'';
+ $('list').innerHTML=sets+(rows.length?rows.map(z=>{const n=cnt(z.id),p=z.target?n/z.target:0;
   return `<button class="item${p>=1?' done':''}" data-id="${esc(z.id)}">${ring(p,21)}<span><span class="ar">${esc(z.ar)}</span><span class="rm">${z.fav?'★ ':''}${esc(z.rumi)}</span>${z.kel?`<span class="kl">${esc(z.kel)}</span>`:''}</span><span class="n"><b>${n}</b><br>/ ${z.target}</span></button>`}).join('')
-  :`<div class="empty"><img src="assets/${filter==='fav'?'bulan':'sejadah'}.webp" alt=""><p>${filter==='fav'?'Belum ada kegemaran. Buka zikir dan tekan ☆.':'Tiada zikir. Tekan + Tambah zikir.'}</p></div>`;
+  :`<div class="empty"><img src="assets/${filter==='fav'?'bulan':'sejadah'}.webp" alt=""><p>${filter==='fav'?'Belum ada kegemaran. Buka zikir dan tekan ☆.':'Tiada zikir. Tekan + Tambah zikir.'}</p></div>`);
 }
+const hm=t=>{const[a,b]=String(t).split(':').map(Number);return (a||0)*60+(b||0)};
+function remState(){if(!st.rem.on)return null;const d=new Date(),m=d.getHours()*60+d.getMinutes(),k=cnt('s11');
+ if(m>=hm(st.rem.petang)&&k<2&&!(st.remSkip||{})[day+'p'])return 'petang';
+ if(m>=hm(st.rem.pagi)&&m<hm(st.rem.petang)&&k<1&&!(st.remSkip||{})[day+'a'])return 'pagi';return null}
+function renderRemind(){const r=filter==='doa'?null:remState();
+ $('remind').innerHTML=r?`<div class="remind"><img src="assets/${r==='pagi'?'pelita':'bulan'}.webp" alt=""><p><b>Waktu zikir ${r}</b>Baca Sayyidul Istighfar${r==='pagi'?' pagi ini':' petang ini'}.</p><button id="remGo">Mula</button><button class="x" id="remX" aria-label="Tutup peringatan">×</button></div>`:'';
+ if(r){$('remGo').onclick=()=>openC(st.zikir.some(z=>z.id==='s11')?'s11':(st.zikir[0]||{}).id);$('remX').onclick=()=>{(st.remSkip=st.remSkip||{})[day+(r==='pagi'?'a':'p')]=1;save();renderRemind()}}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-function openC(id){cur=st.zikir.find(z=>z.id===id);if(!cur)return;$('counter').classList.add('on');document.body.style.overflow='hidden';drawC();if(location.hash!=='#kaunter')location.hash='kaunter'}
-function hideC(){$('counter').classList.remove('on');document.body.style.overflow='';cur=null;render()}
+function stepZ(){const[id,n]=set.def.steps[set.i],z=st.zikir.find(x=>x.id===id)||SEED.find(x=>x.id===id)||{id,ar:'',rumi:id};
+ return {id,ar:z.ar,rumi:z.rumi,maksud:z.maksud,kel:set.def.kel,src:set.def.src,target:n,fav:false,virt:true}}
+function openSet(k){const def=SETS.find(x=>x.id===k);if(!def)return;set={def,i:0,c:0};cur=stepZ();$('counter').classList.add('on');document.body.style.overflow='hidden';drawC();if(location.hash!=='#kaunter')location.hash='kaunter'}
+function openC(id){set=null;cur=st.zikir.find(z=>z.id===id);if(!cur)return;$('counter').classList.add('on');document.body.style.overflow='hidden';drawC();if(location.hash!=='#kaunter')location.hash='kaunter'}
+function hideC(){$('counter').classList.remove('on');document.body.style.overflow='';cur=null;set=null;render()}
 function closeC(){if(location.hash==='#kaunter')history.back();else hideC()}
 window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC()});
 if(location.hash==='#kaunter'||location.hash==='#panel')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-function drawC(){if(today()!==day)day=today();const n=cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
+function drawC(){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
  $('cAr').textContent=cur.ar;$('cAr').style.fontSize=cur.ar.length>90?'22px':'';$('cRm').style.fontSize=(cur.maksud||cur.rumi).length>120?'14px':'';$('cKel').innerHTML=cur.kel?'<b>Manfaat:</b> '+esc(cur.kel):'';$('cSrc').textContent=cur.src||'';$('cRm').textContent=cur.maksud||cur.rumi;$('cN').textContent=n;$('cT').textContent='/ '+cur.target;
  const B=Math.min(t,33),f=n>=t?B:Math.floor(p*B),br=Math.min(8,Math.PI*88/B*.62);let g='';
  for(let i=0;i<B;i++){const an=-Math.PI/2+(i+.5)/B*2*Math.PI,x=(100+88*Math.cos(an)).toFixed(1),y=(100+88*Math.sin(an)).toFixed(1),on=i<f,last=on&&i===f-1&&n<t;
   g+=`<circle cx="${x}" cy="${y}" r="${(last?br*1.25:br).toFixed(1)}" fill="${on?(n>=t?'var(--ok)':'var(--gold)'):'var(--ring)'}" stroke="${on?'none':'var(--line)'}" stroke-width="1"/>`}
  $('beads').innerHTML=g;
- $('cGoal').textContent=n>=t?(n===t?'Target hari ini tercapai. Alhamdulillah!':'Target tercapai · lebih '+(n-t)):'';
+ if(set){const nx=set.def.steps[set.i+1];$('cGoal').textContent=`${set.def.t} · langkah ${set.i+1}/${set.def.steps.length}`+(n>=t?' · selesai':nx?` · seterusnya: ${(st.zikir.find(x=>x.id===nx[0])||SEED.find(x=>x.id===nx[0])||{rumi:''}).rumi.split(':')[0]}`:'')}
+ else $('cGoal').textContent=n>=t?(n===t?'Target hari ini tercapai. Alhamdulillah!':'Target tercapai · lebih '+(n-t)):'';
+ $('cFav').hidden=$('cEdit').hidden=!!set;$('cUndo').textContent=set?'− Tolak 1':'− Tolak 1';$('cReset').textContent=set?'Mula semula set':'Set semula hari ini';
  $('cFav').innerHTML=`<span style="font-size:22px;color:${cur.fav?'var(--gold)':'var(--mute)'}">${cur.fav?'★':'☆'}</span>`;
  $('cFav').setAttribute('aria-label',cur.fav?'Buang dari kegemaran':'Tambah ke kegemaran')}
-function tap(){if(!cur)return;const n=cnt(cur.id)+1;setCnt(cur.id,n);
+function tap(){if(!cur)return;
+ if(set){if(set.c>=cur.target)return;setCnt(cur.id,cnt(cur.id)+1);set.c++;
+  if(set.c===cur.target){if(set.i<set.def.steps.length-1){vib([40,40,80]);set.i++;set.c=0;cur=stepZ();toast('Seterusnya: '+cur.rumi.split(':')[0])}
+   else{vib([60,60,180]);(st.sets[day]=st.sets[day]||{})[set.def.id]=1;save();celebrate()}}else vib(15);
+  const d=$('dial');d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');drawC();return}
+ const n=cnt(cur.id)+1;setCnt(cur.id,n);
  if(n===cur.target){vib([60,60,180]);celebrate()}else vib(15);
  const d=$('dial');d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');drawC()}
 function celebrate(){const c=$('cel');c.querySelectorAll('i').forEach(x=>x.remove());
@@ -266,12 +321,13 @@ function celebrate(){const c=$('cel');c.querySelectorAll('i').forEach(x=>x.remov
 $('tap').addEventListener('click',tap);
 document.addEventListener('keydown',e=>{if(cur&&!$('dlg').open&&(e.code==='Space'||e.code==='Enter')&&e.target===document.body){e.preventDefault();tap()}if(e.key==='Escape'&&cur&&!$('dlg').open)closeC()});
 $('cBack').onclick=closeC;
-$('cUndo').onclick=()=>{if(cur&&cnt(cur.id)>0){setCnt(cur.id,cnt(cur.id)-1);drawC()}};
-$('cReset').onclick=()=>confirmBox('Set semula kiraan hari ini untuk zikir ini?','Set semula',()=>{setCnt(cur.id,0);drawC()});
+$('cUndo').onclick=()=>{if(!cur)return;if(set){if(set.c>0){set.c--;setCnt(cur.id,cnt(cur.id)-1);drawC()}return}if(cnt(cur.id)>0){setCnt(cur.id,cnt(cur.id)-1);drawC()}};
+$('cReset').onclick=()=>{if(set){set.i=0;set.c=0;cur=stepZ();drawC();return}confirmBox('Set semula kiraan hari ini untuk zikir ini?','Set semula',()=>{setCnt(cur.id,0);drawC()})};
 $('cFav').onclick=()=>{cur.fav=!cur.fav;save();drawC()};
 $('cInfo').onclick=()=>info(cur);
+$('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
-$('list').addEventListener('click',async e=>{const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
+$('list').addEventListener('click',async e=>{const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
 $('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};
 $('btnAdd').onclick=()=>form(null);
 $('btnSet').onclick=settings;
@@ -295,17 +351,45 @@ function form(z){const e=z||{ar:'',rumi:'',maksud:'',kel:'',src:'',target:33};
   if(!v.rumi)return;if(z)Object.assign(z,v);else st.zikir.push({id:'u'+Date.now().toString(36),fav:false,...v});
   save();dlg.close();toast('Disimpan');if(cur)drawC();render()};
  if(z)$('fDel').onclick=()=>confirmBox('Padam "'+z.rumi+'"? Sejarah kiraannya kekal.','Padam',()=>{st.zikir=st.zikir.filter(x=>x!==z);save();closeC();toast('Dipadam')})}
+function lvl(k){const r=st.days[k];if(!r)return 0;const zs=st.zikir;let any=false,hit=0;for(const z of zs){const c=r[z.id]||0;if(c>0)any=true;if(c>=z.target)hit++}
+ if(!any&&!Object.values(r).some(v=>v>0))return 0;return zs.length&&hit===zs.length?3:hit?2:1}
+function history_(y,m,selK){const now=new Date();y=y??now.getFullYear();m=m??now.getMonth();
+ const first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7,tk=today();let cells='',hitDays=0,tot=0;
+ for(let i=0;i<off;i++)cells+='<span></span>';
+ for(let d=1;d<=dim;d++){const k=dkey(new Date(y,m,d)),L=lvl(k),r=st.days[k]||{};if(L>=2)hitDays++;tot+=Object.values(r).reduce((a,v)=>a+(+v||0),0);
+  cells+=`<button class="l${L}${k===tk?' td':''}${k===selK?' sel':''}${k>tk?' fut':''}" data-k="${k}" aria-label="${d} ${BULAN[m]}">${d}</button>`}
+ let det='';if(selK){const r=st.days[selK]||{},ids=Object.keys(r).filter(i=>r[i]>0),nm=i=>{const z=st.zikir.find(x=>x.id===i)||SEED.find(x=>x.id===i);return z?z.rumi.split(/[:,]/)[0]:'Zikir dipadam'},tg=i=>{const z=st.zikir.find(x=>x.id===i);return z?' / '+z.target:''};
+  const dd=new Date(selK+'T12:00:00');det=`<div class="lbl">${dd.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long'})}</div>`+(ids.length?`<ul class="dlist">${ids.map(i=>`<li><span>${esc(nm(i))}</span><span>${r[i]}${tg(i)}</span></li>`).join('')}</ul>`:'<p class="note" style="border:0;margin:4px 0">Tiada zikir direkod.</p>')}
+ show(`<h2>Sejarah zikir</h2><div class="cal-h"><button id="hPrev" aria-label="Bulan sebelum">‹</button><b>${BULAN[m]} ${y}</b><button id="hNext" aria-label="Bulan seterusnya">›</button></div>
+ <div class="cal">${['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
+ <div class="legend"><span><i style="background:color-mix(in srgb,var(--gold) 22%,var(--bg))"></i>Ada zikir</span><span><i style="background:var(--gold)"></i>Capai target</span><span><i style="background:var(--ok)"></i>Semua target</span></div>
+ <div class="mstat"><div><b>${hitDays}</b><small>hari capai target</small></div><div><b>${tot.toLocaleString('ms-MY')}</b><small>jumlah zikir bulan ini</small></div></div>
+ ${det}<div class="row"><button class="btn pri" data-close>Tutup</button></div>`);
+ $('hPrev').onclick=()=>history_(m?y:y-1,m?m-1:11);$('hNext').onclick=()=>history_(m<11?y:y+1,m<11?m+1:0);
+ pane.querySelectorAll('.cal [data-k]').forEach(b=>b.onclick=()=>history_(y,m,b.dataset.k))}
 function confirmBox(msg,ok,fn){show(`<h2>Pasti?</h2><p>${esc(msg)}</p><div class="row"><button class="btn" data-close>Batal</button><button class="btn pri" id="ok">${esc(ok)}</button></div>`);$('ok').onclick=()=>{afterClose(fn);dlg.close()}}
-function settings(){const days=Object.keys(st.days).length;
- show(`<h2 style="display:flex;align-items:center;gap:8px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Backup data</h2><p>Data disimpan dalam browser telefon ini sahaja (${st.zikir.length} zikir, rekod ${days} hari). Jika cache dipadam atau tukar telefon, data akan hilang. Salin backup dan simpan di WhatsApp/Nota.</p>
+function gcal(label,t){const[h,mi]=t.split(':'),d=new Date();d.setDate(d.getDate()+1);const ds=dkey(d).replace(/-/g,'')+'T'+h.padStart(2,'0')+mi.padStart(2,'0')+'00';
+ const e=new Date(d);e.setHours(+h,+mi+10);const de=dkey(e).replace(/-/g,'')+'T'+String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0')+'00';
+ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kuala_Lumpur';
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Zikir '+label+' — Zikirku')+'&details='+encodeURIComponent('Baca Sayyidul Istighfar dan zikir '+label+'. Buka Zikirku: '+location.href.split('#')[0])+'&dates='+ds+'/'+de+'&ctz='+encodeURIComponent(tz)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
+function settings(){const days=Object.keys(st.days).length,R=st.rem;
+ show(`<h2 style="display:flex;align-items:center;gap:8px"><img class="ico" style="width:32px;height:32px" src="assets/pelita.webp" alt="">Peringatan</h2>
+ <label class="toggle"><input type="checkbox" id="rOn" ${R.on?'checked':''}>Tunjuk peringatan dalam app</label>
+ <div class="times"><div><label for="rPagi">Zikir pagi</label><input type="time" id="rPagi" value="${esc(R.pagi)}"></div><div><label for="rPetang">Zikir petang</label><input type="time" id="rPetang" value="${esc(R.petang)}"></div></div>
+ <p class="note" style="border:0;margin:8px 0 0">Peringatan dalam app muncul bila awak buka Zikirku selepas waktu itu dan Sayyidul Istighfar belum dibaca. Untuk bunyi notifikasi walaupun app tertutup, tambah ke kalendar telefon:</p>
+ <a class="gcal" id="gPagi" href="#" target="_blank" rel="noopener">＋ Zikir pagi ke Google Calendar (setiap hari)</a>
+ <a class="gcal" id="gPetang" href="#" target="_blank" rel="noopener">＋ Zikir petang ke Google Calendar (setiap hari)</a>
+ <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Backup data</h2><p>Data disimpan dalam browser telefon ini sahaja (${st.zikir.length} zikir, rekod ${days} hari). Jika cache dipadam atau tukar telefon, data akan hilang. Salin backup dan simpan di WhatsApp/Nota.</p>
  <div class="row" style="justify-content:flex-start"><button class="btn pri" id="bCopy">Salin backup</button></div>
  <label for="bIn">Pulihkan: tampal teks backup di sini</label><textarea id="bIn" placeholder='{"zikir":[...]}'></textarea>
  <div class="row"><button class="btn" data-close>Tutup</button><button class="btn" id="bRes">Pulihkan</button></div>
- <p class="note">Senarai asas mengandungi 10 zikir dari hadis sahih beserta rujukan. Sila semak dengan ustaz.</p>`);
+ <p class="note">Senarai asas mengandungi 11 zikir dari hadis sahih beserta rujukan. Sila semak dengan ustaz.</p>`);
+ const upd=()=>{R.on=$('rOn').checked;if($('rPagi').value)R.pagi=$('rPagi').value;if($('rPetang').value)R.petang=$('rPetang').value;save();$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);renderRemind()};
+ ['rOn','rPagi','rPetang'].forEach(i=>$(i).onchange=upd);$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st));toast('Backup disalin')}catch(e){$('bIn').value=JSON.stringify(st);$('bIn').select();toast('Salin teks dalam kotak secara manual')}};
  $('bRes').onclick=()=>{try{const d=JSON.parse($('bIn').value);if(!Array.isArray(d.zikir))throw 0;
   d.zikir=d.zikir.filter(z=>z&&z.id&&z.rumi).map(z=>({id:String(z.id),ar:String(z.ar||''),rumi:String(z.rumi),maksud:String(z.maksud||''),kel:String(z.kel||''),src:String(z.src||''),target:Math.max(1,parseInt(z.target,10)||1),fav:!!z.fav}));
-  st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id)};save();dlg.close();render();toast('Data dipulihkan')}catch(e){toast('Teks backup tidak sah')}}}
+  st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id),rem:d.rem&&typeof d.rem==='object'?{on:!!d.rem.on,pagi:String(d.rem.pagi||'06:30'),petang:String(d.rem.petang||'18:30')}:st.rem,sets:d.sets&&typeof d.sets==='object'?d.sets:{}};save();dlg.close();render();toast('Data dipulihkan')}catch(e){toast('Teks backup tidak sah')}}}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur)drawC();else render()}});
 render();
