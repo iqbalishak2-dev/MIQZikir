@@ -1,4 +1,4 @@
-const CACHE='zikirku-v15';
+const CACHE='zikirku-v16';
 const FILES=['./','index.html','manifest.webmanifest','quran/index.json','quran/nav.json','assets/hero.webp','assets/tasbih.webp','assets/sejadah.webp','assets/rehal.webp','assets/pelita.webp','assets/doa.webp','assets/bulan.webp','assets/icon-192.png','assets/icon-512.png','assets/NotoNaskhArabic.ttf'];
 const QCACHE='zikirku-quran-v3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
