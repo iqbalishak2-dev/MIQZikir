@@ -66,6 +66,8 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .item .n b{color:var(--ink);font-size:17px}
 .item.done .n b{color:var(--ok)}
 .mini{width:52px;height:52px}
+.dchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.dchips::-webkit-scrollbar{display:none}.dchips button{flex:none;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-size:13.5px;color:var(--mute);min-height:40px}.dchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dhead{font-size:18px;margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .doa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .doa h3{margin:0 0 6px;font-size:16px}
 .doa .ar{font-family:'Noto Naskh Arabic',serif;font-size:24px;line-height:1.8;direction:rtl;text-align:start;margin:0 0 8px}
@@ -346,6 +348,10 @@ const SETS=[
 {id:'tidur',t:'Sebelum tidur',ico:'bulan',steps:[['s15',1],['s1',33],['s2',33],['s3',34]],kel:'Ayatul Kursi (Bukhari 2311), kemudian tasbih 33, tahmid 33, takbir 34: Nabi ﷺ mengajar Ali dan Fatimah r.a. membaca tasbih 33, tahmid 33 dan takbir 34 sebelum tidur; ia lebih baik bagi mereka daripada seorang pembantu.',src:'Sahih al-Bukhari 2311, 3113; Sahih Muslim 2727'}
 ];
 const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const DCATS=['Adab & pembukaan','Keampunan','Hutang & rezeki','Keluarga','Dunia & akhirat','Ilmu','Hati & iman'];
+const DCAT_ICO={'Adab & pembukaan':'rehal','Keampunan':'doa','Hutang & rezeki':'pelita','Keluarga':'sejadah','Dunia & akhirat':'bulan','Ilmu':'rehal','Hati & iman':'tasbih'};
+const dcat_of=d=>{const t=d.t;return /^Pembukaan/.test(t)?'Adab & pembukaan':/^Keampunan/.test(t)?'Keampunan':/hutang/i.test(t)?'Hutang & rezeki':/ibu bapa|pasangan/.test(t)?'Keluarga':/dunia dan akhirat/.test(t)?'Dunia & akhirat':/ilmu/.test(t)?'Ilmu':/hati/.test(t)?'Hati & iman':'Lain-lain'};
+let dcat='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -393,7 +399,10 @@ function render(){
  $('sumBar').style.width=(all.length?done/all.length*100:0)+'%';
  $('tAll').setAttribute('aria-pressed',filter==='all');$('tFav').setAttribute('aria-pressed',filter==='fav');
  $('tDoa').setAttribute('aria-pressed',filter==='doa');$('tQur').setAttribute('aria-pressed',filter==='quran');$('btnAdd').style.display=filter==='doa'?'none':'';
- if(filter==='doa'){$('list').innerHTML=DOA.map((d,i)=>`<article class="doa"><h3><img class="ico" src="assets/${i===0?'rehal':'doa'}.webp" alt="">${esc(d.t)}</h3><p class="ar">${esc(d.ar)}</p><p class="rm">${esc(d.rumi)}</p><p class="mk">${esc(d.mk)}</p>${d.nota?`<p class="nt">${esc(d.nota)}</p>`:''}<div class="ft"><span class="src">${esc(d.src)}</span><button class="cp" data-doa="${i}">Salin</button></div></article>`).join('');return}
+ if(filter==='doa'){const card=(d,i)=>`<article class="doa"><h3><img class="ico" src="assets/${DCAT_ICO[dcat_of(d)]||'doa'}.webp" alt="">${esc(d.t.replace(/^Keampunan:\s*/,''))}</h3><p class="ar">${esc(d.ar)}</p><p class="rm">${esc(d.rumi)}</p><p class="mk">${esc(d.mk)}</p>${d.nota?`<p class="nt">${esc(d.nota)}</p>`:''}<div class="ft"><span class="src">${esc(d.src)}</span><button class="cp" data-doa="${i}">Salin</button></div></article>`;
+ const cats=DCATS.filter(c=>DOA.some(d=>dcat_of(d)===c));
+ $('list').innerHTML=`<div class="dchips" role="group" aria-label="Jenis doa"><button data-dc="" aria-pressed="${!dcat}">Semua (${DOA.length})</button>${cats.map(c=>`<button data-dc="${esc(c)}" aria-pressed="${dcat===c}">${esc(c)} (${DOA.filter(d=>dcat_of(d)===c).length})</button>`).join('')}</div>`+
+  cats.filter(c=>!dcat||dcat===c).map(c=>`<h2 class="dhead">${esc(c)}</h2>`+DOA.map((d,i)=>dcat_of(d)===c?card(d,i):'').join('')).join('');return}
  renderRemind();
  const rows=all.filter(z=>filter==='all'||z.fav);
  const sets=filter==='all'?`<div class="setrow">${SETS.map(x=>{const dn=(st.sets[day]||{})[x.id];return `<button class="setc${dn?' done':''}" data-set="${x.id}"><img src="assets/${x.ico}.webp" alt=""><span><b>${x.t}</b><small>${dn?'Selesai hari ini ✓':x.steps.map(p=>p[1]).join(' · ')}</small></span></button>`}).join('')}</div>`:'';
@@ -552,7 +561,7 @@ $('cFav').onclick=()=>{cur.fav=!cur.fav;save();drawC()};
 $('cInfo').onclick=()=>info(cur);
 $('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
-$('list').addEventListener('click',async e=>{const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const su=e.target.closest('[data-sur]');if(su){openSur(+su.dataset.sur,+(su.dataset.ay||1));return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
+$('list').addEventListener('click',async e=>{const dc=e.target.closest('[data-dc]');if(dc){dcat=dc.dataset.dc;render();$('list').scrollIntoView({block:'start'});const on=$('list').querySelector('.dchips [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});return}const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const su=e.target.closest('[data-sur]');if(su){openSur(+su.dataset.sur,+(su.dataset.ay||1));return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
 $('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=openQP;
 $('btnAdd').onclick=()=>form(null);
 $('btnSet').onclick=settings;
