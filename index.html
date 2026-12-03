@@ -140,6 +140,8 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .mus .qn{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;font-size:.6em;color:var(--gold);border:1.5px solid var(--gold);border-radius:50%;vertical-align:middle;line-height:1;margin:0 .15em}
 .shead{display:grid;justify-items:center;gap:0;margin:14px 0 4px;padding:10px;border:2px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--bg));text-align:center}
 .shead b{font-size:16px}.shead span{font-family:'ZK Naskh','Noto Naskh Arabic',serif;font-size:24px;line-height:1.6}.shead small{color:var(--mute);font-size:12px}
+.mus .qn[data-ba]{cursor:pointer}.mus .qn.on{background:var(--gold);color:#1a1405;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.pghint{font-size:12px;color:var(--mute);text-align:center;margin:0 0 4px}
 .pgnav{align-items:center}.pgnav b{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}.pgnav button:disabled{opacity:.35}
 .pgbrk{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.02em}
 .pgbrk::before,.pgbrk::after{content:'';flex:1;height:0;border-top:2px dashed color-mix(in srgb,var(--gold) 55%,transparent)}
@@ -374,7 +376,7 @@ async function renderQ(){const L=$('qList');if(!QI)L.innerHTML='<p class="empty"
  <button class="qmus" id="qMus"><img src="assets/rehal.webp" alt=""><span><b>Baca ikut muka surat (mod mushaf)</b><small>Muka surat ${st.qPage||1} daripada 604 · leret untuk selak</small></span></button>
  <form class="qgo" id="qGo"><select id="qGoT" aria-label="Jenis"><option value="p">Muka surat</option><option value="j">Juz</option></select><input id="qGoN" type="number" inputmode="numeric" min="1" max="604" placeholder="1–604" aria-label="Nombor"><button class="btn pri">Pergi</button></form>
  <input class="qsearch" id="qSearch" type="search" placeholder="Cari surah: Yasin, Al-Mulk, 36…" value="${esc(qq)}" aria-label="Cari surah">
- ${mk.length&&!f?`<details class="qmarks" open><summary>🔖 Penanda (${mk.length})</summary>${mk.slice().reverse().map(m=>{const x=idx[m.s-1];return `<button class="qmk" data-sur="${m.s}" data-ay="${m.a}"><b>${esc(x.ms)} : ${m.a}</b><small>${m.p?'Muka surat '+m.p+' · ':''}${esc(m.t||'')}</small></button>`}).join('')}</details>`:''}
+ ${mk.length&&!f?`<details class="qmarks" open><summary>🔖 Penanda (${mk.length})</summary>${mk.slice().reverse().map(m=>{const x=idx[m.s-1];return `<button class="qmk" ${m.mode==='page'&&m.p?`data-pg="${m.p}"`:`data-sur="${m.s}" data-ay="${m.a}"`}><b>${esc(x.ms)} : ${m.a}</b><small>${m.mode==='page'?'📖 ':''}${m.p?'Muka surat '+m.p+' · ':''}${esc(m.t||'')}</small></button>`}).join('')}</details>`:''}
  <button class="qdl" id="qDl">${st.qAll===3?'✓ Semua surah tersedia offline':'Muat turun semua untuk offline (~4.8 MB)'}</button></div>`+
  rows.map(x=>`<button class="sur" data-sur="${x.n}"><span class="no">${x.n}</span><span><b>${esc(x.ms)}</b><small>${esc(x.mk)} · ${x.rev} · ${x.ay} ayat · ms ${x.pg}</small></span><span class="sar">${esc(x.ar.split(' ').slice(1).join(' '))}</span></button>`).join('')+
  '<p class="qsrc">Teks Uthmani: Mushaf Madinah (Kompleks Raja Fahd, Hafs) · Teks Simple: Tanzil (tanzil.net) · Terjemahan: Abdullah Muhammad Basmeih</p>';
@@ -413,9 +415,9 @@ async function openPage(N,lbl){N=Math.max(1,Math.min(604,N|0));const idx=await q
  const showT=st.qTr!==0,bis=U?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ':'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
  let h='';for(const g of segs){const x=idx[g.n-1],TX=U&&g.d.u?g.d.u:g.d.a;
   if(g.from===1)h+=`<div class="shead"><b>${esc(x.ms)}</b><span>${esc(x.ar.split(' ').slice(1).join(' '))}</span><small>${x.ay} ayat · ${x.rev}</small></div>`+(g.n!==1&&g.n!==9?`<p class="bism">${bis}</p>`:'');
-  if(showT){for(let i=g.from;i<=g.to;i++)h+=`<div class="ay"><p class="qa">${esc(TX[i-1])}<span class="qn">${AR(i)}</span></p><p class="qt"><b>${x.ms} ${i}</b>${esc(g.d.t[i-1])}</p></div>`}
-  else{let p='';for(let i=g.from;i<=g.to;i++)p+=`${esc(TX[i-1])} <span class="qn">${AR(i)}</span> `;h+=`<p class="mus">${p}</p>`}}
- B.innerHTML=`<div class="pgtop"><span>Juz ${J}</span><span>Muka surat ${N}</span></div>`+h+
+  if(showT){for(let i=g.from;i<=g.to;i++){const bm=isMark(g.n,i);h+=`<div class="ay${bm?' bm':''}" data-ay2="${g.n}-${i}"><p class="qa">${esc(TX[i-1])}<span class="qn">${AR(i)}</span></p><p class="qt"><b>${x.ms} ${i}</b>${esc(g.d.t[i-1])}</p><button class="bmk" data-bs="${g.n}" data-ba="${i}" aria-pressed="${bm}">${bm?'🔖 Ditanda':'🔖 Tanda'}</button></div>`}}
+  else{let p='';for(let i=g.from;i<=g.to;i++){const bm=isMark(g.n,i);p+=`${esc(TX[i-1])} <span class="qn${bm?' on':''}" data-bs="${g.n}" data-ba="${i}" role="button" tabindex="0" aria-label="Tanda ${x.ms} ayat ${i}">${AR(i)}</span> `}h+=`<p class="mus">${p}</p>`}}
+ B.innerHTML=`<div class="pgtop"><span>Juz ${J}</span><span>Muka surat ${N}</span></div>`+(showT?'':'<p class="pghint">Tekan nombor ayat untuk tanda 🔖</p>')+h+
   `<div class="rnav pgnav"><button data-pgo="${N+1}" ${N>=604?'disabled':''}>‹ Seterusnya</button><b>${N} / 604</b><button data-pgo="${N-1}" ${N<=1?'disabled':''}>Sebelum ›</button></div><p class="qsrc">${U?'Teks Uthmani: Mushaf Madinah (Hafs)':'Teks Simple: Tanzil'} · Penomboran muka surat: Mushaf Madinah</p>`;
  B.scrollTop=0;st.qLast={mode:'page',pg:N,s:segs[0].n,a:segs[0].from};save();if(lbl)toast(lbl+' · muka surat '+N)}
 {let x0=null,y0=null;const B=$('rBody');B.addEventListener('touchstart',e=>{if(!qPg)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
@@ -423,11 +425,15 @@ async function openPage(N,lbl){N=Math.max(1,Math.min(604,N|0));const idx=await q
 function closeR(){if(location.hash==='#quran')history.back();else hideR()}
 function hideR(){$('reader').classList.remove('on');document.body.style.overflow=qpOpen?'hidden':'';qOpen=null;qPg=0;if(qpOpen)renderQ()}
 {let tm;$('rBody').addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!qOpen)return;const B=$('rBody'),top=B.scrollTop+40;let a=1,p=0;for(const el of B.querySelectorAll('.ay')){if(el.offsetTop-B.offsetTop<=top){a=+el.dataset.a;p=+el.dataset.p}else break}st.qLast={s:qOpen,a,p};save()},250)})}
-$('rBody').addEventListener('click',e=>{const pgo=e.target.closest('[data-pgo]');if(pgo&&!pgo.disabled){openPage(+pgo.dataset.pgo);return}const g=e.target.closest('[data-go]');if(g){openSur(+g.dataset.go,1);return}
+$('rBody').addEventListener('click',async e=>{const pb=e.target.closest('[data-ba]');if(pb&&qPg){const s2=+pb.dataset.bs,a2=+pb.dataset.ba,M=st.qMarks=st.qMarks||[],k=M.findIndex(m=>m.s===s2&&m.a===a2),d=await qSur(s2),on=k<0;
+  if(on){M.push({s:s2,a:a2,p:d.p?d.p[a2-1]:qPg,t:(d.t[a2-1]||'').slice(0,70),mode:'page'});toast((QI[s2-1]||{}).ms+' ayat '+a2+' ditanda')}else{M.splice(k,1);toast('Penanda dibuang')}save();
+  if(pb.classList.contains('qn'))pb.classList.toggle('on',on);else{pb.setAttribute('aria-pressed',on);pb.textContent=on?'🔖 Ditanda':'🔖 Tanda';pb.closest('.ay').classList.toggle('bm',on)}return}
+ const pgo=e.target.closest('[data-pgo]');if(pgo&&!pgo.disabled){openPage(+pgo.dataset.pgo);return}const g=e.target.closest('[data-go]');if(g){openSur(+g.dataset.go,1);return}
  const b=e.target.closest('[data-bm]');if(b&&qOpen&&qD){const a=+b.dataset.bm,M=st.qMarks=st.qMarks||[],k=M.findIndex(m=>m.s===qOpen&&m.a===a),el=$('ay'+a);
   if(k>=0){M.splice(k,1);toast('Penanda dibuang')}else{M.push({s:qOpen,a,p:qD.p?qD.p[a-1]:0,t:(qD.t[a-1]||'').slice(0,70)});toast('Ayat '+a+' ditanda')}
   save();const on=k<0;el.classList.toggle('bm',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔖 Ditanda':'🔖 Tanda'}});
 $('rBack').onclick=closeR;
+$('rBody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.qn[data-ba]')){e.preventDefault();e.target.click()}});
 $('qpBack').onclick=()=>{if(location.hash==='#alquran')history.back();else hideQP()};
 $('qList').addEventListener('click',e=>{const pgb=e.target.closest('[data-pg]');if(pgb){openPage(+pgb.dataset.pg);return}const su=e.target.closest('[data-sur]');if(su)openSur(+su.dataset.sur,+(su.dataset.ay||1))});
 $('rSc').onclick=()=>{st.qScript=st.qScript==='s'?'u':'s';save();toast(st.qScript==='s'?'Tulisan Simple (imla\'i)':'Tulisan Uthmani');if(qPg){openPage(qPg);return}if(qOpen){const B=$('rBody'),k=B.scrollTop;openSur(qOpen,(st.qLast||{}).a||1)}};
