@@ -133,6 +133,14 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .reader .qa,.reader .bism{font-family:'ZK Naskh','Noto Naskh Arabic',serif}
 .uth .qa,.uth .bism{line-height:2.1}
 .notr .qt{display:none}
+.qmus{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;width:100%}
+.qmus img{width:40px;height:40px}.qmus b{display:block}.qmus small{color:var(--mute);font-size:12.5px}
+.pgtop{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--gold);padding:8px 0 4px;border-bottom:2px solid color-mix(in srgb,var(--gold) 45%,transparent);margin-bottom:8px}
+.mus{font-family:'ZK Naskh','Noto Naskh Arabic',serif;font-size:var(--qs);line-height:2.15;direction:rtl;text-align:justify;text-align-last:right;margin:6px 0;word-spacing:.05em}
+.mus .qn{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;font-size:.6em;color:var(--gold);border:1.5px solid var(--gold);border-radius:50%;vertical-align:middle;line-height:1;margin:0 .15em}
+.shead{display:grid;justify-items:center;gap:0;margin:14px 0 4px;padding:10px;border:2px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--bg));text-align:center}
+.shead b{font-size:16px}.shead span{font-family:'ZK Naskh','Noto Naskh Arabic',serif;font-size:24px;line-height:1.6}.shead small{color:var(--mute);font-size:12px}
+.pgnav{align-items:center}.pgnav b{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}.pgnav button:disabled{opacity:.35}
 .pgbrk{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:.02em}
 .pgbrk::before,.pgbrk::after{content:'';flex:1;height:0;border-top:2px dashed color-mix(in srgb,var(--gold) 55%,transparent)}
 .pgbrk span{background:color-mix(in srgb,var(--gold) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:999px;padding:5px 12px;white-space:nowrap}
@@ -327,7 +335,7 @@ function load(){try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
  if(added)save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Tak dapat simpan dalam peranti ini')}}
 load();
-let qpOpen=false,filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
+let qpOpen=false,qPg=0,QS={},filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
 const isMark=(s,a)=>(st.qMarks||[]).some(m=>m.s===s&&m.a===a);
 const jStart=(n,J)=>QI&&(n===1||QI[n-2]&&QI[n-2].jl!==J);
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -362,7 +370,8 @@ async function renderQ(){const L=$('qList');if(!QI)L.innerHTML='<p class="empty"
  const last=st.qLast,ls=last&&idx[last.s-1];
  const nz=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),f=nz(qq),rows=idx.filter(x=>!f||String(x.n)===f||nz(x.ms).includes(f)||nz(x.nm).includes(f)||nz(x.mk).includes(f)||nz(x.en).includes(f));
  const mk=(st.qMarks||[]);
- L.innerHTML=`<div class="qtools">${ls?`<button class="qcont" data-sur="${ls.n}" data-ay="${last.a}"><img src="assets/rehal.webp" alt=""><span><b>Sambung bacaan</b><small>${esc(ls.ms)} · ayat ${last.a}${last.p?' · muka surat '+last.p:''}</small></span></button>`:''}
+ L.innerHTML=`<div class="qtools">${ls?`<button class="qcont" ${last.mode==='page'?`data-pg="${last.pg}"`:`data-sur="${ls.n}" data-ay="${last.a}"`}><img src="assets/rehal.webp" alt=""><span><b>Sambung bacaan</b><small>${last.mode==='page'?'Mod mushaf · muka surat '+last.pg+' · '+esc(ls.ms):esc(ls.ms)+' · ayat '+last.a+(last.p?' · muka surat '+last.p:'')}</small></span></button>`:''}
+ <button class="qmus" id="qMus"><img src="assets/rehal.webp" alt=""><span><b>Baca ikut muka surat (mod mushaf)</b><small>Muka surat ${st.qPage||1} daripada 604 · leret untuk selak</small></span></button>
  <form class="qgo" id="qGo"><select id="qGoT" aria-label="Jenis"><option value="p">Muka surat</option><option value="j">Juz</option></select><input id="qGoN" type="number" inputmode="numeric" min="1" max="604" placeholder="1–604" aria-label="Nombor"><button class="btn pri">Pergi</button></form>
  <input class="qsearch" id="qSearch" type="search" placeholder="Cari surah: Yasin, Al-Mulk, 36…" value="${esc(qq)}" aria-label="Cari surah">
  ${mk.length&&!f?`<details class="qmarks" open><summary>🔖 Penanda (${mk.length})</summary>${mk.slice().reverse().map(m=>{const x=idx[m.s-1];return `<button class="qmk" data-sur="${m.s}" data-ay="${m.a}"><b>${esc(x.ms)} : ${m.a}</b><small>${m.p?'Muka surat '+m.p+' · ':''}${esc(m.t||'')}</small></button>`}).join('')}</details>`:''}
@@ -373,12 +382,13 @@ async function renderQ(){const L=$('qList');if(!QI)L.innerHTML='<p class="empty"
  $('qDl').onclick=downloadAll;
  const gt=$('qGoT'),gn=$('qGoN');gt.onchange=()=>{gn.max=gt.value==='p'?604:30;gn.placeholder=gt.value==='p'?'1–604':'1–30'};
  $('qGo').onsubmit=async ev=>{ev.preventDefault();const t=gt.value,v=parseInt(gn.value,10),mx=t==='p'?604:30;if(!(v>=1&&v<=mx)){toast(`Masukkan nombor 1–${mx}`);return}
-  const nav=await qNav();if(!nav){toast('Tak dapat muat data. Sambung internet sekali.');return}const [s2,a2]=nav[t][v-1];openSur(s2,a2,t==='p'?'Muka surat '+v:'Juz '+v)}}
+  const nav=await qNav();if(!nav){toast('Tak dapat muat data. Sambung internet sekali.');return}if(t==='p')openPage(v);else{const [s2,a2]=nav.j[v-1];const pgn=nav.p.findIndex((x,k)=>{const nx=nav.p[k+1];return (x[0]<s2||(x[0]===s2&&x[1]<=a2))&&(!nx||nx[0]>s2||(nx[0]===s2&&nx[1]>a2))})+1;openPage(pgn,'Juz '+v)}};
+ $('qMus').onclick=()=>openPage(st.qPage||1)}
 let QN=null;async function qNav(){if(QN)return QN;try{QN=await (await fetch('quran/nav.json')).json()}catch(e){QN=null}return QN}
 async function downloadAll(){const b=$('qDl');if(st.qAll===3){toast('Semua surah sudah tersedia offline');return}let ok=0;
  for(let n=1;n<=114;n++){try{const r=await fetch(`quran/${String(n).padStart(3,'0')}.json`);if(r.ok)ok++}catch(e){}if(b)b.textContent=`Memuat turun… ${n}/114`}
  if(ok===114){st.qAll=3;save();toast('Al-Quran tersedia offline')}else toast('Sebahagian gagal ('+ok+'/114). Cuba lagi bila ada internet');if(qpOpen)renderQ()}
-async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];if(!x)return;qOpen=n;
+async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];if(!x)return;qOpen=n;qPg=0;$('rBody').classList.remove('pgmode');
  $('reader').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#quran')location.hash='quran';
  $('rName').textContent=x.ms;$('rMeta').innerHTML=`${esc(x.mk)} · ${x.ay} ayat · ${x.rev}`;
  const B=$('rBody');B.style.setProperty('--qs',(st.qSize||28)+'px');B.classList.toggle('notr',st.qTr===0);const U=st.qScript!=='s';B.classList.toggle('uth',U);B.innerHTML='<p class="empty">Memuatkan…</p>';B.scrollTop=0;
@@ -391,18 +401,37 @@ async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];
   `<div class="rnav">${n>1?`<button data-go="${n-1}">‹ ${esc(idx[n-2].ms)}</button>`:'<span></span>'}${n<114?`<button data-go="${n+1}">${esc(idx[n].ms)} ›</button>`:''}</div><p class="qsrc">${U?'Teks Uthmani: Mushaf Madinah (Hafs)':'Teks Simple: Tanzil'} · Terjemahan: Basmeih</p>`;
  if(ay>1){const el=$('ay'+ay);if(el){el.classList.add('mark');const br=el.previousElementSibling;B.scrollTop=(br&&br.classList.contains('pgbrk')?br:el).offsetTop-B.offsetTop-16}}if(lbl)toast(lbl+' · '+x.ms+' ayat '+(ay||1))
  qD=d;st.qLast={s:n,a:ay||1,p:d.p?d.p[(ay||1)-1]:0};save()}
+async function qSur(n){if(QS[n])return QS[n];const r=await fetch(`quran/${String(n).padStart(3,'0')}.json`);return QS[n]=await r.json()}
+async function openPage(N,lbl){N=Math.max(1,Math.min(604,N|0));const idx=await qIndex(),nav=await qNav();if(!idx||!nav){toast('Tak dapat muat data. Sambung internet sekali.');return}
+ qOpen=null;qPg=N;st.qPage=N;$('reader').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#quran')location.hash='quran';
+ const B=$('rBody');B.classList.add('pgmode');B.style.setProperty('--qs',(st.qSize||28)+'px');B.classList.toggle('notr',st.qTr===0);const U=st.qScript!=='s';B.classList.toggle('uth',U);
+ const [s0,a0]=nav.p[N-1],[s1,a1]=N<604?nav.p[N]:[115,1];const segs=[];
+ try{for(let n=s0;n<=Math.min(s1,114);n++){const d=await qSur(n),from=n===s0?a0:1,to=n===s1?a1-1:d.a.length;if(to>=from)segs.push({n,d,from,to})}}catch(e){B.innerHTML='<p class="empty">Muka surat ini belum dimuat turun. Sambung ke internet sekali untuk membukanya.</p>';return}
+ if(qPg!==N)return;
+ const J=segs[0].d.j[segs[0].from-1];
+ $('rName').textContent='Muka surat '+N;$('rMeta').textContent=`Juz ${J} · `+segs.map(g=>idx[g.n-1].ms).join(', ');
+ const showT=st.qTr!==0,bis=U?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ':'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+ let h='';for(const g of segs){const x=idx[g.n-1],TX=U&&g.d.u?g.d.u:g.d.a;
+  if(g.from===1)h+=`<div class="shead"><b>${esc(x.ms)}</b><span>${esc(x.ar.split(' ').slice(1).join(' '))}</span><small>${x.ay} ayat · ${x.rev}</small></div>`+(g.n!==1&&g.n!==9?`<p class="bism">${bis}</p>`:'');
+  if(showT){for(let i=g.from;i<=g.to;i++)h+=`<div class="ay"><p class="qa">${esc(TX[i-1])}<span class="qn">${AR(i)}</span></p><p class="qt"><b>${x.ms} ${i}</b>${esc(g.d.t[i-1])}</p></div>`}
+  else{let p='';for(let i=g.from;i<=g.to;i++)p+=`${esc(TX[i-1])} <span class="qn">${AR(i)}</span> `;h+=`<p class="mus">${p}</p>`}}
+ B.innerHTML=`<div class="pgtop"><span>Juz ${J}</span><span>Muka surat ${N}</span></div>`+h+
+  `<div class="rnav pgnav"><button data-pgo="${N+1}" ${N>=604?'disabled':''}>‹ Seterusnya</button><b>${N} / 604</b><button data-pgo="${N-1}" ${N<=1?'disabled':''}>Sebelum ›</button></div><p class="qsrc">${U?'Teks Uthmani: Mushaf Madinah (Hafs)':'Teks Simple: Tanzil'} · Penomboran muka surat: Mushaf Madinah</p>`;
+ B.scrollTop=0;st.qLast={mode:'page',pg:N,s:segs[0].n,a:segs[0].from};save();if(lbl)toast(lbl+' · muka surat '+N)}
+{let x0=null,y0=null;const B=$('rBody');B.addEventListener('touchstart',e=>{if(!qPg)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ B.addEventListener('touchend',e=>{if(!qPg||x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)openPage(qPg+(dx>0?1:-1))},{passive:true})}
 function closeR(){if(location.hash==='#quran')history.back();else hideR()}
-function hideR(){$('reader').classList.remove('on');document.body.style.overflow=qpOpen?'hidden':'';qOpen=null;if(qpOpen)renderQ()}
+function hideR(){$('reader').classList.remove('on');document.body.style.overflow=qpOpen?'hidden':'';qOpen=null;qPg=0;if(qpOpen)renderQ()}
 {let tm;$('rBody').addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!qOpen)return;const B=$('rBody'),top=B.scrollTop+40;let a=1,p=0;for(const el of B.querySelectorAll('.ay')){if(el.offsetTop-B.offsetTop<=top){a=+el.dataset.a;p=+el.dataset.p}else break}st.qLast={s:qOpen,a,p};save()},250)})}
-$('rBody').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){openSur(+g.dataset.go,1);return}
+$('rBody').addEventListener('click',e=>{const pgo=e.target.closest('[data-pgo]');if(pgo&&!pgo.disabled){openPage(+pgo.dataset.pgo);return}const g=e.target.closest('[data-go]');if(g){openSur(+g.dataset.go,1);return}
  const b=e.target.closest('[data-bm]');if(b&&qOpen&&qD){const a=+b.dataset.bm,M=st.qMarks=st.qMarks||[],k=M.findIndex(m=>m.s===qOpen&&m.a===a),el=$('ay'+a);
   if(k>=0){M.splice(k,1);toast('Penanda dibuang')}else{M.push({s:qOpen,a,p:qD.p?qD.p[a-1]:0,t:(qD.t[a-1]||'').slice(0,70)});toast('Ayat '+a+' ditanda')}
   save();const on=k<0;el.classList.toggle('bm',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔖 Ditanda':'🔖 Tanda'}});
 $('rBack').onclick=closeR;
 $('qpBack').onclick=()=>{if(location.hash==='#alquran')history.back();else hideQP()};
-$('qList').addEventListener('click',e=>{const su=e.target.closest('[data-sur]');if(su)openSur(+su.dataset.sur,+(su.dataset.ay||1))});
-$('rSc').onclick=()=>{st.qScript=st.qScript==='s'?'u':'s';save();toast(st.qScript==='s'?'Tulisan Simple (imla\'i)':'Tulisan Uthmani');if(qOpen){const B=$('rBody'),k=B.scrollTop;openSur(qOpen,(st.qLast||{}).a||1)}};
-$('rTr').onclick=()=>{st.qTr=st.qTr===0?1:0;save();$('rBody').classList.toggle('notr',st.qTr===0);toast(st.qTr===0?'Terjemahan disembunyikan':'Terjemahan dipaparkan')};
+$('qList').addEventListener('click',e=>{const pgb=e.target.closest('[data-pg]');if(pgb){openPage(+pgb.dataset.pg);return}const su=e.target.closest('[data-sur]');if(su)openSur(+su.dataset.sur,+(su.dataset.ay||1))});
+$('rSc').onclick=()=>{st.qScript=st.qScript==='s'?'u':'s';save();toast(st.qScript==='s'?'Tulisan Simple (imla\'i)':'Tulisan Uthmani');if(qPg){openPage(qPg);return}if(qOpen){const B=$('rBody'),k=B.scrollTop;openSur(qOpen,(st.qLast||{}).a||1)}};
+$('rTr').onclick=()=>{st.qTr=st.qTr===0?1:0;save();if(qPg)openPage(qPg);$('rBody').classList.toggle('notr',st.qTr===0);toast(st.qTr===0?'Terjemahan disembunyikan':'Terjemahan dipaparkan')};
 const qs=d=>{st.qSize=Math.max(20,Math.min(44,(st.qSize||28)+d));save();$('rBody').style.setProperty('--qs',st.qSize+'px')};
 $('rMinus').onclick=()=>qs(-2);$('rPlus').onclick=()=>qs(2);
 const hm=t=>{const[a,b]=String(t).split(':').map(Number);return (a||0)*60+(b||0)};
@@ -419,7 +448,7 @@ function openSet(k){const def=SETS.find(x=>x.id===k);if(!def)return;set={def,i:0
 function openC(id){set=null;cur=st.zikir.find(z=>z.id===id);if(!cur)return;$('counter').classList.add('on');document.body.style.overflow='hidden';drawC();if(location.hash!=='#kaunter')location.hash='kaunter'}
 function hideC(){$('counter').classList.remove('on');document.body.style.overflow='';cur=null;set=null;render()}
 function closeC(){if(location.hash==='#kaunter')history.back();else hideC()}
-window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&qOpen)hideR();if(h!=='#alquran'&&h!=='#quran'&&h!=='#panel'&&qpOpen)hideQP()});
+window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&(qOpen||qPg))hideR();if(h!=='#alquran'&&h!=='#quran'&&h!=='#panel'&&qpOpen)hideQP()});
 if(['#kaunter','#panel','#quran','#alquran'].includes(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 function drawC(){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
  $('cAr').textContent=cur.ar;$('cAr').style.fontSize=cur.ar.length>90?'22px':'';$('cRm').style.fontSize=(cur.maksud||cur.rumi).length>120?'14px':'';$('cKel').innerHTML=cur.kel?'<b>Manfaat:</b> '+esc(cur.kel):'';$('cSrc').textContent=cur.src||'';$('cRm').textContent=cur.maksud||cur.rumi;$('cN').textContent=n;$('cT').textContent='/ '+cur.target;
