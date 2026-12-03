@@ -107,6 +107,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
 .qtools{display:grid;gap:10px;margin-bottom:12px}
 .qsearch{font-size:16px}
+.qgo{display:grid;grid-template-columns:auto 1fr auto;gap:8px}.qgo select{font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.qgo .btn{min-height:44px}
 .qcont{display:flex;align-items:center;gap:12px;text-align:start;background:var(--deep);color:#efe8d6;border-radius:16px;padding:12px 14px;width:100%}
 .qcont img{width:40px;height:40px}.qcont b{display:block}.qcont small{color:#e0b75a}
 .qdl{border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:14px;background:var(--card);justify-self:start}
@@ -347,17 +348,22 @@ async function renderQ(){const L=$('list');if(!QI)L.innerHTML='<p class="empty">
  const nz=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),f=nz(qq),rows=idx.filter(x=>!f||String(x.n)===f||nz(x.ms).includes(f)||nz(x.nm).includes(f)||nz(x.mk).includes(f)||nz(x.en).includes(f));
  const mk=(st.qMarks||[]);
  L.innerHTML=`<div class="qtools">${ls?`<button class="qcont" data-sur="${ls.n}" data-ay="${last.a}"><img src="assets/rehal.webp" alt=""><span><b>Sambung bacaan</b><small>${esc(ls.ms)} · ayat ${last.a}${last.p?' · muka surat '+last.p:''}</small></span></button>`:''}
+ <form class="qgo" id="qGo"><select id="qGoT" aria-label="Jenis"><option value="p">Muka surat</option><option value="j">Juz</option></select><input id="qGoN" type="number" inputmode="numeric" min="1" max="604" placeholder="1–604" aria-label="Nombor"><button class="btn pri">Pergi</button></form>
  <input class="qsearch" id="qSearch" type="search" placeholder="Cari surah: Yasin, Al-Mulk, 36…" value="${esc(qq)}" aria-label="Cari surah">
  ${mk.length&&!f?`<details class="qmarks" open><summary>🔖 Penanda (${mk.length})</summary>${mk.slice().reverse().map(m=>{const x=idx[m.s-1];return `<button class="qmk" data-sur="${m.s}" data-ay="${m.a}"><b>${esc(x.ms)} : ${m.a}</b><small>${m.p?'Muka surat '+m.p+' · ':''}${esc(m.t||'')}</small></button>`}).join('')}</details>`:''}
  <button class="qdl" id="qDl">${st.qAll===2?'✓ Semua surah tersedia offline':'Muat turun semua untuk offline (~2.8 MB)'}</button></div>`+
  rows.map(x=>`<button class="sur" data-sur="${x.n}"><span class="no">${x.n}</span><span><b>${esc(x.ms)}</b><small>${esc(x.mk)} · ${x.rev} · ${x.ay} ayat · ms ${x.pg}</small></span><span class="sar">${esc(x.ar.split(' ').slice(1).join(' '))}</span></button>`).join('')+
  '<p class="qsrc">Teks: Tanzil Quran Simple (tanzil.net) · Terjemahan: Abdullah Muhammad Basmeih (via Tanzil)</p>';
  const q=$('qSearch');q.oninput=()=>{qq=q.value;const p=q.selectionStart;renderQ().then(()=>{const n=$('qSearch');if(n){n.focus();n.setSelectionRange(p,p)}})};
- $('qDl').onclick=downloadAll}
+ $('qDl').onclick=downloadAll;
+ const gt=$('qGoT'),gn=$('qGoN');gt.onchange=()=>{gn.max=gt.value==='p'?604:30;gn.placeholder=gt.value==='p'?'1–604':'1–30'};
+ $('qGo').onsubmit=async ev=>{ev.preventDefault();const t=gt.value,v=parseInt(gn.value,10),mx=t==='p'?604:30;if(!(v>=1&&v<=mx)){toast(`Masukkan nombor 1–${mx}`);return}
+  const nav=await qNav();if(!nav){toast('Tak dapat muat data. Sambung internet sekali.');return}const [s2,a2]=nav[t][v-1];openSur(s2,a2,t==='p'?'Muka surat '+v:'Juz '+v)}}
+let QN=null;async function qNav(){if(QN)return QN;try{QN=await (await fetch('quran/nav.json')).json()}catch(e){QN=null}return QN}
 async function downloadAll(){const b=$('qDl');if(st.qAll===2){toast('Semua surah sudah tersedia offline');return}let ok=0;
  for(let n=1;n<=114;n++){try{const r=await fetch(`quran/${String(n).padStart(3,'0')}.json`);if(r.ok)ok++}catch(e){}if(b)b.textContent=`Memuat turun… ${n}/114`}
  if(ok===114){st.qAll=2;save();toast('Al-Quran tersedia offline')}else toast('Sebahagian gagal ('+ok+'/114). Cuba lagi bila ada internet');if(filter==='quran')renderQ()}
-async function openSur(n,ay){const idx=await qIndex();const x=idx&&idx[n-1];if(!x)return;qOpen=n;
+async function openSur(n,ay,lbl){const idx=await qIndex();const x=idx&&idx[n-1];if(!x)return;qOpen=n;
  $('reader').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#quran')location.hash='quran';
  $('rName').textContent=x.ms;$('rMeta').innerHTML=`${esc(x.mk)} · ${x.ay} ayat · ${x.rev}`;
  const B=$('rBody');B.style.setProperty('--qs',(st.qSize||28)+'px');B.classList.toggle('notr',st.qTr===0);B.innerHTML='<p class="empty">Memuatkan…</p>';B.scrollTop=0;
@@ -367,7 +373,7 @@ async function openSur(n,ay){const idx=await qIndex();const x=idx&&idx[n-1];if(!
   const div=P&&P!==pp?`<div class="pgbrk${J!==pj&&(i>0||jStart(n,J))?' juz':''}"><span>${J!==pj&&(i>0||jStart(n,J))?'Juz '+J+' · ':''}Muka surat ${P}</span></div>`:'';
   return div+`<div class="ay${bm?' bm':''}" id="ay${i+1}" data-a="${i+1}" data-p="${P}"><p class="qa">${esc(a)}<span class="qn">${AR(i+1)}</span></p><p class="qt"><b>${i+1}</b>${esc(d.t[i])}</p><button class="bmk" data-bm="${i+1}" aria-label="Penanda ayat ${i+1}" aria-pressed="${bm}">${bm?'🔖 Ditanda':'🔖 Tanda'}</button></div>`}).join('')+
   `<div class="rnav">${n>1?`<button data-go="${n-1}">‹ ${esc(idx[n-2].ms)}</button>`:'<span></span>'}${n<114?`<button data-go="${n+1}">${esc(idx[n].ms)} ›</button>`:''}</div><p class="qsrc">Teks: Tanzil Quran Simple · Terjemahan: Basmeih</p>`;
- if(ay>1){const el=$('ay'+ay);if(el){el.classList.add('mark');B.scrollTop=el.offsetTop-B.offsetTop-16}}
+ if(ay>1){const el=$('ay'+ay);if(el){el.classList.add('mark');const br=el.previousElementSibling;B.scrollTop=(br&&br.classList.contains('pgbrk')?br:el).offsetTop-B.offsetTop-16}}if(lbl)toast(lbl+' · '+x.ms+' ayat '+(ay||1))
  qD=d;st.qLast={s:n,a:ay||1,p:d.p?d.p[(ay||1)-1]:0};save()}
 function closeR(){if(location.hash==='#quran')history.back();else hideR()}
 function hideR(){$('reader').classList.remove('on');document.body.style.overflow='';qOpen=null;if(filter==='quran')renderQ()}
