@@ -140,7 +140,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .qs3{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--gold)}
 .qbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;align-items:end;height:120px;margin:6px 0 4px}
 .qb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.qb i{display:block;width:100%;background:color-mix(in srgb,var(--gold) 45%,var(--bg));border-radius:4px 4px 0 0;max-height:80px}.qb.hit i{background:var(--ok)}
-.qb span{font-size:10.5px;color:var(--mute)}.qb small{font-size:9px;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg);height:34px;overflow:hidden}
+.qb[data-qclr]{cursor:pointer}.qb span{font-size:10.5px;color:var(--mute)}.qb small{font-size:9px;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg);height:34px;overflow:hidden}
 .qman{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center}.qman .btn{min-height:44px}
 .pgdone{display:block;width:100%;margin-top:16px;border:1px dashed var(--gold);border-radius:12px;color:var(--gold);font-weight:600;font-size:14px}.pgdone.on{background:var(--ok);border:1px solid var(--ok);color:#fff}
 .qmus{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;width:100%}
@@ -446,15 +446,21 @@ function qRecord(){const days=[],now=new Date();let mon=0;const ym=today().slice
  const mx=Math.max(st.qTarget,...days.map(d=>d.n)),kp=st.qK.pages.length;
  show(`<h2 style="display:flex;align-items:center;gap:8px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Rekod bacaan Al-Quran</h2>
  <div class="mstat"><div><b>${qReadToday()}</b><small>muka surat hari ini (target ${st.qTarget})</small></div><div><b>${mon}</b><small>muka surat bulan ini</small></div><div><b>${kp}/604</b><small>khatam ke-${st.qK.c+1} · ${(kp/604*100).toFixed(1)}%</small></div><div><b>${st.qK.c}</b><small>kali khatam</small></div></div>
- <div class="lbl">14 hari terakhir</div><div class="qbars">${days.map(d=>`<div class="qb${d.n>=st.qTarget?' hit':''}"><span>${d.n||''}</span><i style="height:${d.n?Math.max(6,d.n/mx*100):0}%"></i><small>${esc(d.lb)}</small></div>`).join('')}</div>
+ <div class="lbl">14 hari terakhir</div><div class="qbars">${days.map(d=>`<div class="qb${d.n>=st.qTarget?' hit':''}" ${d.n?`data-qclr="${d.k}" role="button" tabindex="0" aria-label="Kosongkan ${esc(d.lb)}"`:''}><span>${d.n||''}</span><i style="height:${d.n?Math.max(6,d.n/mx*100):0}%"></i><small>${esc(d.lb)}</small></div>`).join('')}</div>
+ <p class="note" style="border:0;margin:0 0 4px">Tekan bar untuk kosongkan rekod hari itu.</p>
  <div class="lbl">Rekod manual (contoh: baca mushaf bercetak)</div>
  <form class="qman" id="qMan"><input id="qmA" type="number" inputmode="numeric" min="1" max="604" placeholder="Dari ms" aria-label="Dari muka surat"><span>–</span><input id="qmB" type="number" inputmode="numeric" min="1" max="604" placeholder="Hingga ms" aria-label="Hingga muka surat"><button class="btn pri">Rekod</button></form>
  <label for="qTg">Target harian (muka surat)</label><input id="qTg" type="number" inputmode="numeric" min="1" max="604" value="${st.qTarget}">
  <p class="note" style="border:0;margin:6px 0 0">Panduan: 4 muka surat sehari ≈ khatam 5 bulan · 20 muka surat (1 juz) sehari ≈ khatam sebulan.</p>
+ <div class="row" style="justify-content:flex-start"><button class="btn" id="qClrT" ${qReadToday()?'':'disabled'}>Kosongkan bacaan hari ini</button></div>
  <div class="row"><button class="btn del" id="qKReset">Mula khatam baru</button><button class="btn pri" data-close>Tutup</button></div>`);
  $('qTg').onchange=()=>{const v=parseInt($('qTg').value,10);if(v>=1&&v<=604){st.qTarget=v;save();if(qpOpen)renderQ()}};
  $('qMan').onsubmit=ev=>{ev.preventDefault();let a=parseInt($('qmA').value,10),b=parseInt($('qmB').value,10)||a;if(!(a>=1&&a<=604&&b>=1&&b<=604)){toast('Masukkan muka surat 1–604');return}if(b<a)[a,b]=[b,a];
   const arr=[];for(let p=a;p<=b;p++)arr.push(p);const n=markPages(arr,true);toast(n?`${n} muka surat direkod`:'Muka surat itu sudah direkod hari ini');qRecord();if(qpOpen)renderQ()};
+ const clr=k=>{const L=st.qRead[k]||[],n=L.length;if(!n)return;const lb=k===today()?'hari ini':new Date(k+'T12:00:00').toLocaleDateString('ms-MY',{day:'numeric',month:'long'});
+  confirmBox(`Kosongkan rekod ${lb} (${n} muka surat)? Muka surat ini juga dibuang dari kemajuan khatam.`,'Kosongkan',()=>{const other=new Set();for(const kk in st.qRead)if(kk!==k)st.qRead[kk].forEach(p=>other.add(p));
+   st.qK.pages=st.qK.pages.filter(p=>!L.includes(p)||other.has(p));delete st.qRead[k];save();if(qpOpen)renderQ();toast('Rekod '+lb+' dikosongkan')})};
+ $('qClrT').onclick=()=>clr(today());pane.querySelectorAll('[data-qclr]').forEach(b=>{b.onclick=()=>clr(b.dataset.qclr);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clr(b.dataset.qclr)}}});
  $('qKReset').onclick=()=>confirmBox('Mula pusingan khatam baru? Kemajuan '+kp+'/604 akan dikosongkan (rekod harian kekal).','Mula baru',()=>{st.qK.pages=[];save();if(qpOpen)renderQ();toast('Pusingan khatam baru dimulakan')})}
 function closeR(){if(location.hash==='#quran')history.back();else hideR()}
 function hideR(){$('reader').classList.remove('on');document.body.style.overflow=qpOpen?'hidden':'';qOpen=null;qPg=0;if(qpOpen)renderQ()}
