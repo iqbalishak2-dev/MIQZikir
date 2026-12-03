@@ -1,10 +1,13 @@
-const CACHE='zikirku-v4';
-const FILES=['./','index.html','manifest.webmanifest','assets/hero.webp','assets/tasbih.webp','assets/sejadah.webp','assets/rehal.webp','assets/pelita.webp','assets/doa.webp','assets/bulan.webp','assets/icon-192.png','assets/icon-512.png'];
+const CACHE='zikirku-v5';
+const FILES=['./','index.html','manifest.webmanifest','quran/index.json','assets/hero.webp','assets/tasbih.webp','assets/sejadah.webp','assets/rehal.webp','assets/pelita.webp','assets/doa.webp','assets/bulan.webp','assets/icon-192.png','assets/icon-512.png'];
+const QCACHE='zikirku-quran-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
- const u=new URL(e.request.url);
- if(u.origin!==location.origin){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return res}).catch(()=>r)));return}
- // network first for html so updates arrive, cache fallback offline
- if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('index.html',cp));return res}).catch(()=>caches.match('index.html')));return}
- e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==QCACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const put=(name,req,res)=>{if(res&&res.ok){const cp=res.clone();caches.open(name).then(c=>c.put(req,cp))}return res};
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;
+ const u=new URL(req.url);
+ if(req.mode==='navigate'){e.respondWith(fetch(req).then(r=>put(CACHE,'index.html',r)).catch(()=>caches.match('index.html')));return}
+ // Quran surah files: cache first, kept across app updates
+ if(u.origin===location.origin&&/\/quran\/\d{3}\.json$/.test(u.pathname)){e.respondWith(caches.match(req).then(r=>r||fetch(req).then(res=>put(QCACHE,req,res))));return}
+ if(u.origin===location.origin){e.respondWith(fetch(req).then(res=>put(CACHE,req,res)).catch(()=>caches.match(req)));return}
+ e.respondWith(caches.match(req).then(r=>r||fetch(req).then(res=>put(CACHE,req,res))))});
