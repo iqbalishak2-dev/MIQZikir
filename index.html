@@ -47,6 +47,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .sum{margin:16px 0;background:var(--deep);color:#efe8d6;border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
 .sum b{font-size:40px;line-height:1;font-weight:700;color:#e0b75a;display:block}
 .sum small{color:#a9b8b1;font-size:13px}
+.sumhaj{display:block;text-align:start;margin-top:2px}
 .sum .stk{display:block;margin-top:8px;color:#e0b75a;font-weight:600}
 .sum{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23e0b75a' stroke-opacity='.16'%3E%3Crect x='14' y='14' width='20' height='20'/%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");background-position:right -12px center}
 .sum .bar{height:8px;background:#244640;border-radius:8px;overflow:hidden;margin-top:8px}
@@ -246,7 +247,7 @@ textarea{min-height:76px;resize:vertical}
   </header>
   <section class="sum" aria-live="polite">
     <div><b id="sumDone">0/0</b><small>target capai</small></div>
-    <div><small id="sumTotal">0 zikir hari ini</small><div class="bar"><i id="sumBar" style="width:0"></i></div><small class="stk" id="sumStk"></small><button class="sumlink" id="btnHist">Lihat sejarah ›</button></div>
+    <div><small id="sumTotal">0 zikir hari ini</small><div class="bar"><i id="sumBar" style="width:0"></i></div><small class="stk" id="sumStk"></small><button class="sumlink" id="btnHist">Lihat sejarah ›</button><button class="sumlink sumhaj" id="sumHaj" hidden></button></div>
   </section>
   <div class="tabs" role="group" aria-label="Tapis">
     <button id="tAll" aria-pressed="true"><img class="ico" src="assets/tasbih.webp" alt="">Zikir</button>
@@ -449,7 +450,7 @@ function renderH(){const B=$('hBody'),act=st.hajat.filter(h=>!h.done),tk=today()
 const isMark=(s,a)=>(st.qMarks||[]).some(m=>m.s===s&&m.a===a);
 const jStart=(n,J)=>QI&&(n===1||QI[n-2]&&QI[n-2].jl!==J);
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-if(!st.rem)st.rem={on:true,pagi:'06:30',petang:'18:30'};if(!st.sets)st.sets={};
+if(!st.rem)st.rem={on:true,pagi:'06:30',petang:'18:30'};if(st.rem.hajat===undefined){st.rem.hajat='06:15';st.rem.hOn=true}if(!st.sets)st.sets={};
 const cnt=id=>(st.days[day]||{})[id]||0;
 function setCnt(id,n){(st.days[day]=st.days[day]||{})[id]=Math.max(0,n);save()}
 function ring(p,r){const c=2*Math.PI*r;return `<svg class="mini" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--ring)" stroke-width="5"/><circle cx="26" cy="26" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--gold)'}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-Math.min(p,1))).toFixed(1)}"/>${p>=1?'<path d="M19 26l5 5 9-10" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`}
@@ -469,6 +470,7 @@ function render(){
  $('list').innerHTML=`<div class="dchips" role="group" aria-label="Jenis doa"><button data-dc="" aria-pressed="${!dcat}">Semua (${DOA.length})</button>${cats.map(c=>`<button data-dc="${esc(c)}" aria-pressed="${dcat===c}">${esc(c)} (${DOA.filter(d=>dcat_of(d)===c).length})</button>`).join('')}</div>`+
   cats.filter(c=>!dcat||dcat===c).map(c=>`<h2 class="dhead">${esc(c)}</h2>`+DOA.map((d,i)=>dcat_of(d)===c?card(d,i):'').join('')).join('');return}
  renderRemind();
+ {const act=(st.hajat||[]).filter(h=>!h.done),bl=act.filter(h=>h.last!==today()).length,b=$('sumHaj');b.hidden=!act.length;if(act.length)b.textContent=`🤲 ${act.length} hajat aktif`+(bl?` · ${bl} belum didoakan hari ini`:' · semua sudah didoakan ✓')+' ›'}
  const rows=all.filter(z=>filter==='all'||z.fav);
  const sets=filter==='all'?`<div class="setrow">${SETS.map(x=>{const dn=(st.sets[day]||{})[x.id];return `<button class="setc${dn?' done':''}" data-set="${x.id}"><img src="assets/${x.ico}.webp" alt=""><span><b>${x.t}</b><small>${dn?'Selesai hari ini ✓':x.steps.map(p=>p[1]).join(' · ')}</small></span></button>`}).join('')}</div>`:'';
  $('list').innerHTML=sets+(rows.length?rows.map(z=>{const n=cnt(z.id),p=z.target?n/z.target:0;
@@ -590,8 +592,10 @@ const hm=t=>{const[a,b]=String(t).split(':').map(Number);return (a||0)*60+(b||0)
 function remState(){if(!st.rem.on)return null;const d=new Date(),m=d.getHours()*60+d.getMinutes(),k=cnt('s11');
  if(m>=hm(st.rem.petang)&&k<2&&!(st.remSkip||{})[day+'p'])return 'petang';
  if(m>=hm(st.rem.pagi)&&m<hm(st.rem.petang)&&k<1&&!(st.remSkip||{})[day+'a'])return 'pagi';return null}
-function renderRemind(){const r=filter==='doa'?null:remState();
- $('remind').innerHTML=r?`<div class="remind"><img src="assets/${r==='pagi'?'pelita':'bulan'}.webp" alt=""><p><b>Waktu zikir ${r}</b>Mulakan set zikir pagi & petang${r==='pagi'?' pagi ini':' petang ini'}.</p><button id="remGo">Mula</button><button class="x" id="remX" aria-label="Tutup peringatan">×</button></div>`:'';
+function hajRem(){if(!st.rem.hOn||!Array.isArray(st.hajat))return 0;const act=st.hajat.filter(h=>!h.done);if(!act.length)return 0;const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m<hm(st.rem.hajat)||(st.remSkip||{})[day+'h'])return 0;return act.filter(h=>h.last!==today()).length}
+function renderRemind(){const r=filter==='doa'?null:remState(),hr=filter==='doa'?0:hajRem();
+ $('remind').innerHTML=(hr?`<div class="remind"><img src="assets/doa.webp" alt=""><p><b>Waktu doa hajat</b>${hr} hajat belum didoakan hari ini.</p><button id="hremGo">Buka</button><button class="x" id="hremX" aria-label="Tutup peringatan hajat">×</button></div>`:'')+(r?`<div class="remind"><img src="assets/${r==='pagi'?'pelita':'bulan'}.webp" alt=""><p><b>Waktu zikir ${r}</b>Mulakan set zikir pagi & petang${r==='pagi'?' pagi ini':' petang ini'}.</p><button id="remGo">Mula</button><button class="x" id="remX" aria-label="Tutup peringatan">×</button></div>`:'');
+ if(hr){$('hremGo').onclick=openHP;$('hremX').onclick=()=>{(st.remSkip=st.remSkip||{})[day+'h']=1;save();renderRemind()}}
  if(r){$('remGo').onclick=()=>openSet('pagi');$('remX').onclick=()=>{(st.remSkip=st.remSkip||{})[day+(r==='pagi'?'a':'p')]=1;save();renderRemind()}}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 function stepZ(){const[id,n]=set.def.steps[set.i],z=st.zikir.find(x=>x.id===id)||SEED.find(x=>x.id===id)||{id,ar:'',rumi:id};
@@ -635,7 +639,7 @@ $('cInfo').onclick=()=>info(cur);
 $('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
 $('list').addEventListener('click',async e=>{const dc=e.target.closest('[data-dc]');if(dc){dcat=dc.dataset.dc;render();$('list').scrollIntoView({block:'start'});const on=$('list').querySelector('.dchips [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});return}const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const su=e.target.closest('[data-sur]');if(su){openSur(+su.dataset.sur,+(su.dataset.ay||1));return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
-$('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=openQP;$('tHaj').onclick=openHP;
+$('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=openQP;$('tHaj').onclick=openHP;$('sumHaj').onclick=openHP;
 $('btnAdd').onclick=()=>form(null);
 $('btnSet').onclick=settings;
 const dlg=$('dlg'),pane=$('pane');
@@ -675,10 +679,10 @@ function history_(y,m,selK){const now=new Date();y=y??now.getFullYear();m=m??now
  $('hPrev').onclick=()=>history_(m?y:y-1,m?m-1:11);$('hNext').onclick=()=>history_(m<11?y:y+1,m<11?m+1:0);
  pane.querySelectorAll('.cal [data-k]').forEach(b=>b.onclick=()=>history_(y,m,b.dataset.k))}
 function confirmBox(msg,ok,fn){show(`<h2>Pasti?</h2><p>${esc(msg)}</p><div class="row"><button class="btn" data-close>Batal</button><button class="btn pri" id="ok">${esc(ok)}</button></div>`);$('ok').onclick=()=>{afterClose(fn);dlg.close()}}
-function gcal(label,t){const[h,mi]=t.split(':'),d=new Date();d.setDate(d.getDate()+1);const ds=dkey(d).replace(/-/g,'')+'T'+h.padStart(2,'0')+mi.padStart(2,'0')+'00';
+function gcal(label,t,title,det){const[h,mi]=t.split(':'),d=new Date();d.setDate(d.getDate()+1);const ds=dkey(d).replace(/-/g,'')+'T'+h.padStart(2,'0')+mi.padStart(2,'0')+'00';
  const e=new Date(d);e.setHours(+h,+mi+10);const de=dkey(e).replace(/-/g,'')+'T'+String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0')+'00';
  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kuala_Lumpur';
- return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Zikir '+label+' — Zikirku')+'&details='+encodeURIComponent('Baca Sayyidul Istighfar dan zikir '+label+'. Buka Zikirku: '+location.href.split('#')[0])+'&dates='+ds+'/'+de+'&ctz='+encodeURIComponent(tz)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title||('Zikir '+label+' — Zikirku'))+'&details='+encodeURIComponent((det||('Baca Sayyidul Istighfar dan zikir '+label+'.'))+' Buka Zikirku: '+location.href.split('#')[0])+'&dates='+ds+'/'+de+'&ctz='+encodeURIComponent(tz)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
 function settings(){const days=Object.keys(st.days).length,R=st.rem;
  show(`<h2 style="display:flex;align-items:center;gap:8px"><img class="ico" style="width:32px;height:32px" src="assets/tasbih.webp" alt="">Akaun &amp; sync</h2><div id="acct"></div>
  <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/pelita.webp" alt="">Peringatan</h2>
@@ -687,17 +691,21 @@ function settings(){const days=Object.keys(st.days).length,R=st.rem;
  <p class="note" style="border:0;margin:8px 0 0">Peringatan dalam app muncul bila awak buka Zikirku selepas waktu itu dan Sayyidul Istighfar belum dibaca. Untuk bunyi notifikasi walaupun app tertutup, tambah ke kalendar telefon:</p>
  <a class="gcal" id="gPagi" href="#" target="_blank" rel="noopener">＋ Zikir pagi ke Google Calendar (setiap hari)</a>
  <a class="gcal" id="gPetang" href="#" target="_blank" rel="noopener">＋ Zikir petang ke Google Calendar (setiap hari)</a>
+ <div class="lbl" style="margin-top:16px">Peringatan doa hajat</div>
+ <label class="toggle"><input type="checkbox" id="rHOn" ${R.hOn?'checked':''}>Tunjuk peringatan bila ada hajat belum didoakan</label>
+ <label for="rHaj">Waktu doa hajat</label><input type="time" id="rHaj" value="${esc(R.hajat||'06:15')}">
+ <a class="gcal" id="gHaj" href="#" target="_blank" rel="noopener">＋ Doa hajat ke Google Calendar (setiap hari)</a>
  <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Backup data</h2><p>Data disimpan dalam browser ini (${st.zikir.length} zikir, rekod ${days} hari)${fbUser?' dan disync ke akaun awak':'. Log masuk di atas supaya data selamat dan sama di fon dan tablet. Atau salin backup dan simpan di WhatsApp/Nota'}.</p>
  <div class="row" style="justify-content:flex-start"><button class="btn pri" id="bCopy">Salin backup</button></div>
  <label for="bIn">Pulihkan: tampal teks backup di sini</label><textarea id="bIn" placeholder='{"zikir":[...]}'></textarea>
  <div class="row"><button class="btn" data-close>Tutup</button><button class="btn" id="bRes">Pulihkan</button></div>
  <p class="note">Senarai asas mengandungi 15 zikir dari hadis sahih beserta rujukan. Sila semak dengan ustaz.</p>`);
- const upd=()=>{R.on=$('rOn').checked;if($('rPagi').value)R.pagi=$('rPagi').value;if($('rPetang').value)R.petang=$('rPetang').value;save();$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);renderRemind()};
- renderAcct();['rOn','rPagi','rPetang'].forEach(i=>$(i).onchange=upd);$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);
+ const upd=()=>{R.on=$('rOn').checked;R.hOn=$('rHOn').checked;if($('rHaj').value)R.hajat=$('rHaj').value;$('gHaj').href=gcal('hajat',R.hajat,'Doa hajat — Zikirku','Masa untuk berdoa bagi hajat-hajat awak. Mulakan dengan puji Allah dan selawat.');if($('rPagi').value)R.pagi=$('rPagi').value;if($('rPetang').value)R.petang=$('rPetang').value;save();$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);renderRemind()};
+ renderAcct();['rOn','rPagi','rPetang','rHOn','rHaj'].forEach(i=>$(i).onchange=upd);$('gHaj').href=gcal('hajat',R.hajat||'06:15','Doa hajat — Zikirku','Masa untuk berdoa bagi hajat-hajat awak. Mulakan dengan puji Allah dan selawat.');$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st));toast('Backup disalin')}catch(e){$('bIn').value=JSON.stringify(st);$('bIn').select();toast('Salin teks dalam kotak secara manual')}};
  $('bRes').onclick=()=>{try{const d=JSON.parse($('bIn').value);if(!Array.isArray(d.zikir))throw 0;
   d.zikir=d.zikir.filter(z=>z&&z.id&&z.rumi).map(z=>({id:String(z.id),ar:String(z.ar||''),rumi:String(z.rumi),maksud:String(z.maksud||''),kel:String(z.kel||''),src:String(z.src||''),target:Math.max(1,parseInt(z.target,10)||1),fav:!!z.fav}));
-  st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id),rem:d.rem&&typeof d.rem==='object'?{on:!!d.rem.on,pagi:String(d.rem.pagi||'06:30'),petang:String(d.rem.petang||'18:30')}:st.rem,sets:d.sets&&typeof d.sets==='object'?d.sets:{}};
+  st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id),rem:d.rem&&typeof d.rem==='object'?{on:!!d.rem.on,pagi:String(d.rem.pagi||'06:30'),petang:String(d.rem.petang||'18:30'),hOn:d.rem.hOn!==false,hajat:String(d.rem.hajat||'06:15')}:st.rem,sets:d.sets&&typeof d.sets==='object'?d.sets:{}};
   if(Array.isArray(d.hajat))st.hajat=d.hajat;if(Array.isArray(d.syukur))st.syukur=d.syukur;if(!Array.isArray(st.hajat))st.hajat=[];if(!Array.isArray(st.syukur))st.syukur=[];if(Array.isArray(d.qFav))st.qFav=d.qFav.map(String);for(const k of ['qRead','qK','qMarks','qLast']){if(d[k]&&typeof d[k]==='object')st[k]=d[k]}for(const k of ['qTarget','qSize','qTr','qPage']){if(typeof d[k]==='number')st[k]=d[k]}if(typeof d.qScript==='string')st.qScript=d.qScript;if(!st.qRead)st.qRead={};if(!st.qK)st.qK={c:0,pages:[]};if(!st.qTarget)st.qTarget=4;save();dlg.close();render();toast('Data dipulihkan')}catch(e){toast('Teks backup tidak sah')}}}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur)drawC();else render();if(fbUser&&sy.dirty)push()}});
