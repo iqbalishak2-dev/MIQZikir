@@ -385,7 +385,13 @@ function load(){try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
  if(!Array.isArray(st.seeded))st.seeded=['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
  let added=false;for(const z of SEED)if(!st.seeded.includes(z.id)){if(!st.zikir.some(x=>x.id===z.id))st.zikir.push({...z});st.seeded.push(z.id);added=true}
  if(added)save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Tak dapat simpan dalam peranti ini')}}
+function save(){st.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Tak dapat simpan dalam peranti ini')}sy.dirty=true;sySave();schedPush()}
+// --- Sync Firebase (fon + tablet) ---
+const FB_V='13.4.0',FBC={apiKey:"AIzaSyBNp8gF1VOpokmjDuGlAzEoZZ6ILEXeXZM",authDomain:"zikirku.firebaseapp.com",projectId:"zikirku",storageBucket:"zikirku.firebasestorage.app",messagingSenderId:"845341302423",appId:"1:845341302423:web:52259e56b69e701f9893d2"};
+const SK='zikirku-sync';let sy=null;try{sy=JSON.parse(localStorage.getItem(SK))}catch(e){}if(!sy||typeof sy!=='object')sy={base:0,dirty:true};
+const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(sy))}catch(e){}};
+let FB=null,fbUser=null,syMsg='',pushT=null,unsub=null,pushing=false;
+function schedPush(){if(!fbUser)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 load();
 let qRP=0,qpOpen=false,qPg=0,QS={},filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
 if(!st.qRead)st.qRead={};if(!st.qK)st.qK={c:0,pages:[]};if(!st.qTarget)st.qTarget=4;
@@ -607,7 +613,7 @@ function form(z){const e=z||{ar:'',rumi:'',maksud:'',kel:'',src:'',target:33};
  $('f').onsubmit=ev=>{ev.preventDefault();const v={ar:$('fAr').value.trim(),rumi:$('fRm').value.trim(),maksud:$('fMk').value.trim(),target:Math.max(1,parseInt($('fTg').value,10)||1),kel:$('fKl').value.trim(),src:$('fSr').value.trim()};
   if(!v.rumi)return;if(z)Object.assign(z,v);else st.zikir.push({id:'u'+Date.now().toString(36),fav:false,...v});
   save();dlg.close();toast('Disimpan');if(cur)drawC();render()};
- if(z)$('fDel').onclick=()=>confirmBox('Padam "'+z.rumi+'"? Sejarah kiraannya kekal.','Padam',()=>{st.zikir=st.zikir.filter(x=>x!==z);save();closeC();toast('Dipadam')})}
+ if(z)$('fDel').onclick=()=>confirmBox('Padam "'+z.rumi+'"? Sejarah kiraannya kekal.','Padam',()=>{st.zikir=st.zikir.filter(x=>x!==z);(st.zdel=st.zdel||[]).push(z.id);save();closeC();toast('Dipadam')})}
 function lvl(k){const r=st.days[k];if(!r)return 0;const zs=st.zikir;let any=false,hit=0;for(const z of zs){const c=r[z.id]||0;if(c>0)any=true;if(c>=z.target)hit++}
  if(!any&&!Object.values(r).some(v=>v>0))return 0;return zs.length&&hit===zs.length?3:hit?2:1}
 function history_(y,m,selK){const now=new Date();y=y??now.getFullYear();m=m??now.getMonth();
@@ -630,26 +636,70 @@ function gcal(label,t){const[h,mi]=t.split(':'),d=new Date();d.setDate(d.getDate
  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kuala_Lumpur';
  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Zikir '+label+' — Zikirku')+'&details='+encodeURIComponent('Baca Sayyidul Istighfar dan zikir '+label+'. Buka Zikirku: '+location.href.split('#')[0])+'&dates='+ds+'/'+de+'&ctz='+encodeURIComponent(tz)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
 function settings(){const days=Object.keys(st.days).length,R=st.rem;
- show(`<h2 style="display:flex;align-items:center;gap:8px"><img class="ico" style="width:32px;height:32px" src="assets/pelita.webp" alt="">Peringatan</h2>
+ show(`<h2 style="display:flex;align-items:center;gap:8px"><img class="ico" style="width:32px;height:32px" src="assets/tasbih.webp" alt="">Akaun &amp; sync</h2><div id="acct"></div>
+ <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/pelita.webp" alt="">Peringatan</h2>
  <label class="toggle"><input type="checkbox" id="rOn" ${R.on?'checked':''}>Tunjuk peringatan dalam app</label>
  <div class="times"><div><label for="rPagi">Zikir pagi</label><input type="time" id="rPagi" value="${esc(R.pagi)}"></div><div><label for="rPetang">Zikir petang</label><input type="time" id="rPetang" value="${esc(R.petang)}"></div></div>
  <p class="note" style="border:0;margin:8px 0 0">Peringatan dalam app muncul bila awak buka Zikirku selepas waktu itu dan Sayyidul Istighfar belum dibaca. Untuk bunyi notifikasi walaupun app tertutup, tambah ke kalendar telefon:</p>
  <a class="gcal" id="gPagi" href="#" target="_blank" rel="noopener">＋ Zikir pagi ke Google Calendar (setiap hari)</a>
  <a class="gcal" id="gPetang" href="#" target="_blank" rel="noopener">＋ Zikir petang ke Google Calendar (setiap hari)</a>
- <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Backup data</h2><p>Data disimpan dalam browser telefon ini sahaja (${st.zikir.length} zikir, rekod ${days} hari). Jika cache dipadam atau tukar telefon, data akan hilang. Salin backup dan simpan di WhatsApp/Nota.</p>
+ <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Backup data</h2><p>Data disimpan dalam browser ini (${st.zikir.length} zikir, rekod ${days} hari)${fbUser?' dan disync ke akaun awak':'. Log masuk di atas supaya data selamat dan sama di fon dan tablet. Atau salin backup dan simpan di WhatsApp/Nota'}.</p>
  <div class="row" style="justify-content:flex-start"><button class="btn pri" id="bCopy">Salin backup</button></div>
  <label for="bIn">Pulihkan: tampal teks backup di sini</label><textarea id="bIn" placeholder='{"zikir":[...]}'></textarea>
  <div class="row"><button class="btn" data-close>Tutup</button><button class="btn" id="bRes">Pulihkan</button></div>
  <p class="note">Senarai asas mengandungi 15 zikir dari hadis sahih beserta rujukan. Sila semak dengan ustaz.</p>`);
  const upd=()=>{R.on=$('rOn').checked;if($('rPagi').value)R.pagi=$('rPagi').value;if($('rPetang').value)R.petang=$('rPetang').value;save();$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);renderRemind()};
- ['rOn','rPagi','rPetang'].forEach(i=>$(i).onchange=upd);$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);
+ renderAcct();['rOn','rPagi','rPetang'].forEach(i=>$(i).onchange=upd);$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st));toast('Backup disalin')}catch(e){$('bIn').value=JSON.stringify(st);$('bIn').select();toast('Salin teks dalam kotak secara manual')}};
  $('bRes').onclick=()=>{try{const d=JSON.parse($('bIn').value);if(!Array.isArray(d.zikir))throw 0;
   d.zikir=d.zikir.filter(z=>z&&z.id&&z.rumi).map(z=>({id:String(z.id),ar:String(z.ar||''),rumi:String(z.rumi),maksud:String(z.maksud||''),kel:String(z.kel||''),src:String(z.src||''),target:Math.max(1,parseInt(z.target,10)||1),fav:!!z.fav}));
   st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id),rem:d.rem&&typeof d.rem==='object'?{on:!!d.rem.on,pagi:String(d.rem.pagi||'06:30'),petang:String(d.rem.petang||'18:30')}:st.rem,sets:d.sets&&typeof d.sets==='object'?d.sets:{}};
   if(Array.isArray(d.qFav))st.qFav=d.qFav.map(String);for(const k of ['qRead','qK','qMarks','qLast']){if(d[k]&&typeof d[k]==='object')st[k]=d[k]}for(const k of ['qTarget','qSize','qTr','qPage']){if(typeof d[k]==='number')st[k]=d[k]}if(typeof d.qScript==='string')st.qScript=d.qScript;if(!st.qRead)st.qRead={};if(!st.qK)st.qK={c:0,pages:[]};if(!st.qTarget)st.qTarget=4;save();dlg.close();render();toast('Data dipulihkan')}catch(e){toast('Teks backup tidak sah')}}}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur)drawC();else render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur)drawC();else render();if(fbUser&&sy.dirty)push()}});
+function fix(o){if(!o||!Array.isArray(o.zikir))o={zikir:SEED.map(z=>({...z})),seeded:SEED.map(z=>z.id)};for(const k of ['days','sets','qRead'])if(!o[k]||typeof o[k]!=='object')o[k]={};
+ if(!Array.isArray(o.seeded))o.seeded=[];if(!o.qK)o.qK={c:0,pages:[]};if(!o.qTarget)o.qTarget=4;if(!Array.isArray(o.qFav))o.qFav=['18','67','32','2:285','112','1','36','56'];if(!o.rem)o.rem={on:true,pagi:'06:30',petang:'18:30'};return o}
+// Gabung dua salinan (fon & tablet): kiraan ambil yang tertinggi, rekod bacaan dicantum, tetapan ikut salinan terbaru
+function merge(a,b){const[N,O]=(a.mt||0)>=(b.mt||0)?[a,b]:[b,a],m=JSON.parse(JSON.stringify(N));
+ const del=new Set([...(a.zdel||[]),...(b.zdel||[])]),ids=new Set(m.zikir.map(z=>z.id));
+ for(const z of O.zikir||[])if(!ids.has(z.id))m.zikir.push(z);m.zikir=m.zikir.filter(z=>!del.has(z.id));m.zdel=[...del];
+ m.seeded=[...new Set([...(m.seeded||[]),...(O.seeded||[])])];
+ for(const[k,f]of[['days',(x,y)=>Math.max(+x||0,+y||0)],['sets',(x,y)=>x||y]]){m[k]=m[k]||{};for(const d in O[k]||{}){const r=m[k][d]=m[k][d]||{};for(const i in O[k][d])r[i]=f(r[i],O[k][d][i])}}
+ m.qRead=m.qRead||{};for(const d in O.qRead||{})m.qRead[d]=[...new Set([...(m.qRead[d]||[]),...O.qRead[d]])];
+ const ka=m.qK||{c:0,pages:[]},kb=O.qK||{c:0,pages:[]};m.qK=ka.c>kb.c?ka:kb.c>ka.c?kb:{c:ka.c,pages:[...new Set([...ka.pages,...kb.pages])]};
+ const mk=new Map();for(const x of[...(O.qMarks||[]),...(m.qMarks||[])])mk.set(x.s+':'+x.a,x);if(mk.size)m.qMarks=[...mk.values()];
+ m.mt=Date.now();return m}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function refreshUI(){if(cur&&!set){const z=st.zikir.find(x=>x.id===cur.id);if(z){cur=z;drawC()}else hideC()}else if(cur)drawC();render();if(qpOpen&&!qOpen&&!qPg)renderQ()}
+async function fbInit(){if(FB)return FB;const B=`https://www.gstatic.com/firebasejs/${FB_V}/firebase-`;
+ const[A,U,F]=await Promise.all([import(B+'app.js'),import(B+'auth.js'),import(B+'firestore.js')]);const app=A.initializeApp(FBC);
+ FB={U,F,auth:U.getAuth(app),db:F.getFirestore(app)};
+ U.onAuthStateChanged(FB.auth,u=>{fbUser=u;if(unsub){unsub();unsub=null}
+  if(u){sy.on=1;sySave();const ref=F.doc(FB.db,'users',u.uid);
+   unsub=F.onSnapshot(ref,s=>{if(s.metadata.hasPendingWrites||!s.exists())return;const r=s.data();if(r.mt===sy.base)return;
+    if(!sy.dirty){try{st=fix(JSON.parse(r.d));st.mt=r.mt;writeLocal();sy.base=r.mt;sySave();syMsg='Dikemas kini dari alat lain · '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'});refreshUI()}catch(e){}}else push();updSync()},
+    e=>{syMsg='Sync gagal ('+(e.code||'ralat')+')';updSync()});push()}
+  renderAcct()});return FB}
+async function push(){if(!fbUser||!FB||pushing)return;if(!sy.dirty){updSync();return}pushing=true;const F=FB.F,ref=F.doc(FB.db,'users',fbUser.uid),mt0=st.mt;
+ try{let out=st;await F.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);out=st;if(s.exists()){const r=s.data();if(r.mt!==sy.base)out=merge(st,fix(JSON.parse(r.d)))}
+   if(!out.mt)out.mt=Date.now();tx.set(ref,{d:JSON.stringify(out),mt:out.mt})});
+  const wmt=out.mt;if(out!==st){st=st.mt!==mt0?merge(st,out):out;writeLocal();refreshUI()}
+  sy.base=wmt;sy.dirty=st.mt!==wmt;sySave();syMsg='Disync · '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'});if(sy.dirty)schedPush()}
+ catch(e){syMsg=navigator.onLine===false?'Tiada internet · akan sync bila ada sambungan':'Sync gagal ('+(e.code||'ralat')+')'}finally{pushing=false;updSync()}}
+window.addEventListener('online',()=>{if(fbUser)push()});
+const authMsg=e=>({'auth/invalid-credential':'Emel atau kata laluan salah','auth/wrong-password':'Emel atau kata laluan salah','auth/user-not-found':'Akaun tidak dijumpai','auth/email-already-in-use':'Emel ini sudah didaftarkan. Sila log masuk','auth/weak-password':'Kata laluan minimum 6 aksara','auth/invalid-email':'Format emel tidak sah','auth/missing-password':'Masukkan kata laluan','auth/network-request-failed':'Tiada internet','auth/too-many-requests':'Terlalu banyak cubaan. Cuba sebentar lagi'}[e&&e.code]||'Ralat: '+((e&&e.code)||'tak dapat sambung ke Firebase'));
+function updSync(){const m=$('syMsg');if(m)m.textContent=syMsg||(fbUser?'Menyemak…':'')}
+function renderAcct(){const A=$('acct');if(!A)return;
+ if(fbUser){A.innerHTML=`<p style="margin:0 0 4px">Log masuk sebagai <b>${esc(fbUser.email)}</b></p><p class="note" style="border:0;margin:0 0 4px;padding:0" id="syMsg"></p><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn pri" id="aSync">Sync sekarang</button><button class="btn" id="aOut">Log keluar</button></div>`;updSync();
+  $('aSync').onclick=()=>{sy.dirty=true;sySave();push()};$('aOut').onclick=async()=>{try{await FB.U.signOut(FB.auth);sy.base=0;sy.dirty=true;sy.on=0;sySave();syMsg='';toast('Log keluar. Data kekal dalam peranti ini')}catch(e){toast(authMsg(e))}};return}
+ A.innerHTML=`<p style="margin:0 0 4px">Log masuk dengan akaun yang sama di fon dan tablet supaya kiraan dan rekod sentiasa sama.</p><form id="aF"><label for="aE">Emel</label><input id="aE" type="email" autocomplete="email" required><label for="aP">Kata laluan (min. 6 aksara)</label><input id="aP" type="password" autocomplete="current-password" minlength="6" required>
+  <div class="row" style="justify-content:flex-start"><button class="btn pri" id="aIn">Log masuk</button><button type="button" class="btn" id="aReg">Daftar akaun</button><button type="button" class="btn" id="aFgt">Lupa kata laluan</button></div></form>`;
+ const go=async(fn,ok)=>{const e=$('aE').value.trim(),p=$('aP').value;if(!e){toast('Masukkan emel');return}A.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{await fbInit();await fn(e,p);toast(ok)}catch(er){toast(authMsg(er))}finally{A.querySelectorAll('button').forEach(b=>b.disabled=false)}};
+ $('aF').onsubmit=ev=>{ev.preventDefault();go((e,p)=>FB.U.signInWithEmailAndPassword(FB.auth,e,p),'Log masuk berjaya. Data sedang disync')};
+ $('aReg').onclick=()=>{if($('aP').value.length<6){toast('Kata laluan minimum 6 aksara');return}go((e,p)=>FB.U.createUserWithEmailAndPassword(FB.auth,e,p),'Akaun didaftarkan. Data sedang disync')};
+ $('aFgt').onclick=()=>go(e=>FB.U.sendPasswordResetEmail(FB.auth,e),'Emel set semula kata laluan dihantar')}
+if(sy.on)fbInit().catch(()=>{syMsg='Tak dapat muat Firebase (tiada internet?)'});
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='activated'&&navigator.serviceWorker.controller)toast('Versi baru dipasang. Tutup & buka semula app.')})})}).catch(()=>{});
 }
