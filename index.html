@@ -107,7 +107,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toggle{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}.toggle input{width:22px;height:22px}
 .gcal{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);text-decoration:none;font-size:14px;margin-top:8px}
-.tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tabs button{flex-direction:column;justify-content:center;gap:2px!important;padding:6px 4px!important;border-radius:14px!important;font-size:12.5px!important;min-height:58px;white-space:nowrap}.tabs .ico{width:24px;height:24px}
+.tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tabs button{flex-direction:column;justify-content:center;gap:2px!important;padding:6px 4px!important;border-radius:14px!important;font-size:11.5px!important;min-height:58px;white-space:nowrap;letter-spacing:-.01em}.tabs .ico{width:24px;height:24px}
 .qtools{display:grid;gap:10px;margin-bottom:12px}
 .qsearch{font-size:16px}
 .qgo{display:grid;grid-template-columns:auto 1fr auto;gap:8px}.qgo select{font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.qgo .btn{min-height:44px}
@@ -150,6 +150,15 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .qpil-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,72%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
 .pil{scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;text-align:start;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:12px;min-height:150px}
 .pil .pn{font-weight:700;font-size:16px}.pil .pt{font-size:12px;font-weight:700;color:var(--gold);text-transform:none}.pil .pd{font-size:13px;line-height:1.4;color:var(--ink);opacity:.85;flex:1}.pil .ps{font-size:11.5px;color:var(--mute)}
+.htabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.htabs button{border-radius:10px;font-weight:600;font-size:14px;color:var(--mute)}.htabs button[aria-selected=true]{background:var(--deep);color:#efe8d6}
+.hform{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}.hform label{margin:0}.hform textarea{min-height:70px}
+.htip{font-size:13px;color:var(--mute);margin:0 0 12px;line-height:1.45}.lnk{color:var(--gold);font-weight:600;min-height:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+.hcard{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.hcard .ht{margin:0;font-size:16px;font-weight:600;line-height:1.4;white-space:pre-line}.hcard .hm{margin:4px 0 0;font-size:12.5px;color:var(--mute)}.hcard .hm b{color:var(--ok)}
+.hcard .hb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.hcard .hb .btn{min-height:40px;padding:0 12px;font-size:14px}
+.hcard.won{border-inline-start-color:var(--ok)}.hwon{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ok)}
+.hsyk{margin-bottom:12px}
 .qmus{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;width:100%}
 .qmus img{width:40px;height:40px}.qmus b{display:block}.qmus small{color:var(--mute);font-size:12.5px}
 .pgtop{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--gold);padding:8px 0 4px;border-bottom:2px solid color-mix(in srgb,var(--gold) 45%,transparent);margin-bottom:8px}
@@ -244,6 +253,7 @@ textarea{min-height:76px;resize:vertical}
     <button id="tFav" aria-pressed="false"><img class="ico" src="assets/bulan.webp" alt="">Kegemaran</button>
     <button id="tDoa" aria-pressed="false"><img class="ico" src="assets/doa.webp" alt="">Doa</button>
     <button id="tQur" aria-pressed="false"><img class="ico" src="assets/rehal.webp" alt="">Al-Quran</button>
+    <button id="tHaj" aria-pressed="false"><img class="ico" src="assets/doa.webp" alt="">Hajat</button>
   </div>
   <div id="remind"></div>
   <div class="list" id="list"></div>
@@ -282,6 +292,14 @@ textarea{min-height:76px;resize:vertical}
   </div>
 </section>
 
+<section class="qpage" id="hpage" aria-label="Hajat dan Syukur">
+  <div class="rtop">
+    <button class="icon" id="hpBack" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <img src="assets/doa.webp" alt="" style="width:34px;height:34px">
+    <div class="rtitle"><b>Hajat & Syukur</b><small>Berdoa dengan yakin, bersyukur bila dimakbulkan</small></div>
+  </div>
+  <div class="rbody qpbody"><div id="hBody"></div></div>
+</section>
 <section class="qpage" id="qpage" aria-label="Al-Quran">
   <div class="rtop">
     <button class="icon" id="qpBack" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -393,7 +411,7 @@ const sySave=()=>{try{localStorage.setItem(SK,JSON.stringify(sy))}catch(e){}};
 let FB=null,fbUser=null,syMsg='',pushT=null,unsub=null,pushing=false;
 function schedPush(){if(!fbUser)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 load();
-let qRP=0,qpOpen=false,qPg=0,QS={},filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
+let hpOpen=false,hTab='h',qRP=0,qpOpen=false,qPg=0,QS={},filter='all',cur=null,day=today(),set=null,QI=null,qq='',qOpen=null,qD=null;
 if(!st.qRead)st.qRead={};if(!st.qK)st.qK={c:0,pages:[]};if(!st.qTarget)st.qTarget=4;
 function markPages(arr,quiet){const d=today(),L=st.qRead[d]=st.qRead[d]||[],K=st.qK;let add=0;
  for(const p of arr){if(!(p>=1&&p<=604))continue;if(!L.includes(p)){L.push(p);add++}if(!K.pages.includes(p))K.pages.push(p)}
@@ -410,6 +428,24 @@ const QPIL={'1':{tag:'Ummul Quran',note:'Surah paling agung dalam Al-Quran.',src
 '36':{tag:'Amalan masyarakat',note:'Hadis khusus tentang kelebihannya kebanyakannya dhaif; dibaca sebagai sebahagian Al-Quran.',src:'Nota status hadis'},
 '56':{tag:'Amalan masyarakat',note:'Hadis tentang menolak kemiskinan dinilai dhaif oleh ramai ulama.',src:'Nota status hadis'}};
 if(!st.qFav)st.qFav=['18','67','32','2:285','112','1','36','56'];
+if(!Array.isArray(st.hajat))st.hajat=[];if(!Array.isArray(st.syukur))st.syukur=[];
+const fmtD=k=>new Date(k+'T12:00:00').toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'});
+const dDiff=(a,b)=>Math.max(0,Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5));
+function openHP(){hpOpen=true;$('hpage').classList.add('on');document.body.style.overflow='hidden';if(location.hash!=='#hajat')location.hash='hajat';renderH()}
+function hideHP(){hpOpen=false;$('hpage').classList.remove('on');document.body.style.overflow='';render()}
+function renderH(){const B=$('hBody'),act=st.hajat.filter(h=>!h.done),tk=today();
+ const tabs=`<div class="htabs" role="tablist"><button data-ht="h" aria-selected="${hTab==='h'}">🤲 Hajat (${act.length})</button><button data-ht="s" aria-selected="${hTab==='s'}">🌿 Syukur (${st.syukur.length})</button></div>`;
+ if(hTab==='h'){B.innerHTML=tabs+`<form class="hform" id="hForm"><label for="hIn">Apa hajat awak?</label><textarea id="hIn" maxlength="300" placeholder="Contoh: Dipermudahkan urusan kerja, kesihatan ibu…" required></textarea><button class="btn pri">+ Tambah hajat</button></form>
+  <p class="htip">Adab berdoa: mulakan dengan puji Allah dan selawat, yakin akan dimakbulkan, dan jangan tergesa-gesa. <button class="lnk" id="hToDoa">Lihat doa pembukaan ›</button></p>`+
+  (act.length?act.map(h=>{const days=dDiff(h.d,tk)+1,td=h.last===tk;return `<article class="hcard"><p class="ht">${esc(h.t)}</p><p class="hm">Sejak ${fmtD(h.d)} · hari ke-${days} · didoakan ${h.n||0} kali${td?' · <b>sudah hari ini</b>':''}</p>
+   <div class="hb"><button class="btn pri" data-hd="${h.id}">🤲 Doakan</button><button class="btn" data-hok="${h.id}">✓ Tercapai</button><button class="btn" data-hed="${h.id}" aria-label="Edit">✏️</button><button class="btn" data-hdel="${h.id}" aria-label="Padam">🗑</button></div></article>`}).join(''):'<div class="empty"><img src="assets/doa.webp" alt=""><p>Belum ada hajat. Tulis hajat pertama awak di atas.</p></div>')}
+ else{B.innerHTML=tabs+`<article class="doa hsyk"><h3><img class="ico" src="assets/pelita.webp" alt="">Doa syukur</h3><p class="ar">رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ</p><p class="rm">Rabbi auzi'ni an asykura ni'matakallati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardhah</p><p class="mk">Wahai Tuhanku, ilhamkanlah aku untuk mensyukuri nikmat-Mu yang Engkau kurniakan kepadaku dan kepada ibu bapaku, dan untuk mengerjakan amal soleh yang Engkau redhai.</p><div class="ft"><span class="src">An-Naml 27:19</span></div></article>
+  <form class="hform" id="sForm"><label for="sIn">Apa yang awak syukuri hari ini?</label><textarea id="sIn" maxlength="300" placeholder="Contoh: Sempat solat Subuh berjemaah, anak sihat…" required></textarea><button class="btn pri">+ Catat syukur</button></form>`+
+  (st.syukur.length?st.syukur.slice().reverse().map(x=>`<article class="hcard${x.from?' won':''}">${x.from?'<p class="hwon">🌟 Hajat tercapai · Alhamdulillah</p>':''}<p class="ht">${esc(x.t)}</p><p class="hm">${fmtD(x.d)}${x.from?` · tercapai selepas ${x.days} hari, didoakan ${x.n||0} kali`:''}</p><div class="hb"><button class="btn" data-sdel="${x.id}" aria-label="Padam">🗑</button></div></article>`).join(''):'<div class="empty"><img src="assets/pelita.webp" alt=""><p>Belum ada catatan syukur.</p></div>')}
+ const hf=$('hForm');if(hf)hf.onsubmit=e=>{e.preventDefault();const t=$('hIn').value.trim();if(!t)return;st.hajat.push({id:'h'+Date.now().toString(36),t,d:today(),n:0});save();toast('Hajat ditambah. Teruskan berdoa 🤲');renderH()};
+ const sf=$('sForm');if(sf)sf.onsubmit=e=>{e.preventDefault();const t=$('sIn').value.trim();if(!t)return;st.syukur.push({id:'s'+Date.now().toString(36),t,d:today()});save();toast('Alhamdulillah 🌿');renderH()};
+ const td=$('hToDoa');if(td)td.onclick=()=>{dcat='Adab & pembukaan';filter='doa';if(location.hash==='#hajat')history.back();else hideHP();setTimeout(()=>{render();$('list').scrollIntoView()},120)}}
+
 const isMark=(s,a)=>(st.qMarks||[]).some(m=>m.s===s&&m.a===a);
 const jStart=(n,J)=>QI&&(n===1||QI[n-2]&&QI[n-2].jl!==J);
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -534,6 +570,14 @@ $('rBody').addEventListener('click',async e=>{const pb=e.target.closest('[data-b
   if(k>=0){M.splice(k,1);toast('Penanda dibuang')}else{M.push({s:qOpen,a,p:qD.p?qD.p[a-1]:0,t:(qD.t[a-1]||'').slice(0,70)});toast('Ayat '+a+' ditanda')}
   save();const on=k<0;el.classList.toggle('bm',on);b.setAttribute('aria-pressed',on);b.textContent=on?'🔖 Ditanda':'🔖 Tanda'}});
 $('rBack').onclick=closeR;
+$('hpBack').onclick=()=>{if(location.hash==='#hajat')history.back();else hideHP()};
+$('hBody').addEventListener('click',e=>{const g=k=>e.target.closest('['+k+']');let b;
+ if(b=g('data-ht')){hTab=b.dataset.ht;renderH();return}
+ if(b=g('data-hd')){const h=st.hajat.find(x=>x.id===b.dataset.hd);if(h){h.n=(h.n||0)+1;h.last=today();save();toast('Semoga Allah makbulkan 🤲');renderH()}return}
+ if(b=g('data-hok')){const h=st.hajat.find(x=>x.id===b.dataset.hok);if(!h)return;confirmBox('Alhamdulillah! Tandakan hajat ini tercapai dan pindah ke Syukur?','Tercapai',()=>{h.done=today();st.syukur.push({id:'s'+Date.now().toString(36),t:h.t,d:today(),from:h.id,days:dDiff(h.d,today())+1,n:h.n||0});save();hTab='s';renderH();try{celebrate()}catch(_){}})}
+ if(b=g('data-hed')){const h=st.hajat.find(x=>x.id===b.dataset.hed);if(!h)return;show(`<h2>Edit hajat</h2><form id="heF"><textarea id="heT" maxlength="300">${esc(h.t)}</textarea><div class="row"><button type="button" class="btn" data-close>Batal</button><button class="btn pri">Simpan</button></div></form>`);$('heF').onsubmit=ev=>{ev.preventDefault();const t=$('heT').value.trim();if(t){h.t=t;save()}dlg.close();renderH()};return}
+ if(b=g('data-hdel')){const id=b.dataset.hdel;confirmBox('Padam hajat ini?','Padam',()=>{st.hajat=st.hajat.filter(x=>x.id!==id);save();renderH()});return}
+ if(b=g('data-sdel')){const id=b.dataset.sdel;confirmBox('Padam catatan syukur ini?','Padam',()=>{st.syukur=st.syukur.filter(x=>x.id!==id);save();renderH()});return}});
 $('rFav').onclick=()=>{if(!qOpen)return;const k=String(qOpen),i=st.qFav.indexOf(k);if(i>=0){st.qFav.splice(i,1);toast('Dibuang dari surah pilihan')}else{st.qFav.push(k);toast('Ditambah ke surah pilihan ⭐')}save();const on=i<0;$('rFav').textContent=on?'★':'☆';$('rFav').style.color=on?'var(--gold)':''};
 $('rBody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.qn[data-ba]')){e.preventDefault();e.target.click()}});
 $('qpBack').onclick=()=>{if(location.hash==='#alquran')history.back();else hideQP()};
@@ -556,8 +600,8 @@ function openSet(k){const def=SETS.find(x=>x.id===k);if(!def)return;set={def,i:0
 function openC(id){set=null;cur=st.zikir.find(z=>z.id===id);if(!cur)return;$('counter').classList.add('on');document.body.style.overflow='hidden';drawC();if(location.hash!=='#kaunter')location.hash='kaunter'}
 function hideC(){$('counter').classList.remove('on');document.body.style.overflow='';cur=null;set=null;render()}
 function closeC(){if(location.hash==='#kaunter')history.back();else hideC()}
-window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&(qOpen||qPg))hideR();if(h!=='#alquran'&&h!=='#quran'&&h!=='#panel'&&qpOpen)hideQP()});
-if(['#kaunter','#panel','#quran','#alquran'].includes(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&(qOpen||qPg))hideR();if(h!=='#alquran'&&h!=='#quran'&&h!=='#panel'&&qpOpen)hideQP();if(h!=='#hajat'&&h!=='#panel'&&hpOpen)hideHP()});
+if(['#kaunter','#panel','#quran','#alquran','#hajat'].includes(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 function drawC(){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
  $('cAr').textContent=cur.ar;$('cAr').style.fontSize=cur.ar.length>90?'22px':'';$('cRm').style.fontSize=(cur.maksud||cur.rumi).length>120?'14px':'';$('cKel').innerHTML=cur.kel?'<b>Manfaat:</b> '+esc(cur.kel):'';$('cSrc').textContent=cur.src||'';$('cRm').textContent=cur.maksud||cur.rumi;$('cN').textContent=n;$('cT').textContent='/ '+cur.target;
  const B=Math.min(t,33),f=n>=t?B:Math.floor(p*B),br=Math.min(8,Math.PI*88/B*.62);let g='';
@@ -591,7 +635,7 @@ $('cInfo').onclick=()=>info(cur);
 $('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
 $('list').addEventListener('click',async e=>{const dc=e.target.closest('[data-dc]');if(dc){dcat=dc.dataset.dc;render();$('list').scrollIntoView({block:'start'});const on=$('list').querySelector('.dchips [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});return}const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const su=e.target.closest('[data-sur]');if(su){openSur(+su.dataset.sur,+(su.dataset.ay||1));return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
-$('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=openQP;
+$('tAll').onclick=()=>{filter='all';render()};$('tFav').onclick=()=>{filter='fav';render()};$('tDoa').onclick=()=>{filter='doa';render()};$('tQur').onclick=openQP;$('tHaj').onclick=openHP;
 $('btnAdd').onclick=()=>form(null);
 $('btnSet').onclick=settings;
 const dlg=$('dlg'),pane=$('pane');
@@ -654,7 +698,7 @@ function settings(){const days=Object.keys(st.days).length,R=st.rem;
  $('bRes').onclick=()=>{try{const d=JSON.parse($('bIn').value);if(!Array.isArray(d.zikir))throw 0;
   d.zikir=d.zikir.filter(z=>z&&z.id&&z.rumi).map(z=>({id:String(z.id),ar:String(z.ar||''),rumi:String(z.rumi),maksud:String(z.maksud||''),kel:String(z.kel||''),src:String(z.src||''),target:Math.max(1,parseInt(z.target,10)||1),fav:!!z.fav}));
   st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id),rem:d.rem&&typeof d.rem==='object'?{on:!!d.rem.on,pagi:String(d.rem.pagi||'06:30'),petang:String(d.rem.petang||'18:30')}:st.rem,sets:d.sets&&typeof d.sets==='object'?d.sets:{}};
-  if(Array.isArray(d.qFav))st.qFav=d.qFav.map(String);for(const k of ['qRead','qK','qMarks','qLast']){if(d[k]&&typeof d[k]==='object')st[k]=d[k]}for(const k of ['qTarget','qSize','qTr','qPage']){if(typeof d[k]==='number')st[k]=d[k]}if(typeof d.qScript==='string')st.qScript=d.qScript;if(!st.qRead)st.qRead={};if(!st.qK)st.qK={c:0,pages:[]};if(!st.qTarget)st.qTarget=4;save();dlg.close();render();toast('Data dipulihkan')}catch(e){toast('Teks backup tidak sah')}}}
+  if(Array.isArray(d.hajat))st.hajat=d.hajat;if(Array.isArray(d.syukur))st.syukur=d.syukur;if(!Array.isArray(st.hajat))st.hajat=[];if(!Array.isArray(st.syukur))st.syukur=[];if(Array.isArray(d.qFav))st.qFav=d.qFav.map(String);for(const k of ['qRead','qK','qMarks','qLast']){if(d[k]&&typeof d[k]==='object')st[k]=d[k]}for(const k of ['qTarget','qSize','qTr','qPage']){if(typeof d[k]==='number')st[k]=d[k]}if(typeof d.qScript==='string')st.qScript=d.qScript;if(!st.qRead)st.qRead={};if(!st.qK)st.qK={c:0,pages:[]};if(!st.qTarget)st.qTarget=4;save();dlg.close();render();toast('Data dipulihkan')}catch(e){toast('Teks backup tidak sah')}}}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur)drawC();else render();if(fbUser&&sy.dirty)push()}});
 function fix(o){if(!o||!Array.isArray(o.zikir))o={zikir:SEED.map(z=>({...z})),seeded:SEED.map(z=>z.id)};for(const k of ['days','sets','qRead'])if(!o[k]||typeof o[k]!=='object')o[k]={};
