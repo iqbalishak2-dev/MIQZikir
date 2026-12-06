@@ -69,6 +69,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .mini{width:52px;height:52px}
 .dchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.dchips::-webkit-scrollbar{display:none}.dchips button{flex:none;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-size:13.5px;color:var(--mute);min-height:40px}.dchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .doa .ar{white-space:pre-line}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qk .btn{min-height:40px;padding:0 12px;font-size:14px}
 .dhead{font-size:18px;margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .doa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .doa h3{margin:0 0 6px;font-size:16px}
@@ -288,6 +289,7 @@ textarea{min-height:76px;resize:vertical}
     <div class="hint">Tekan di mana-mana kawasan ini</div>
   </div>
   <div class="cbot">
+    <button id="cAddN">+ Isi jumlah</button>
     <button id="cUndo">− Tolak 1</button>
     <button id="cReset">Set semula hari ini</button>
   </div>
@@ -614,7 +616,7 @@ function drawC(){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cu
  $('beads').innerHTML=g;
  if(set){const nx=set.def.steps[set.i+1];$('cGoal').textContent=`${set.def.t} · langkah ${set.i+1}/${set.def.steps.length}`+(n>=t?' · selesai':nx?` · seterusnya: ${(st.zikir.find(x=>x.id===nx[0])||SEED.find(x=>x.id===nx[0])||{rumi:''}).rumi.split(':')[0]}`:'')}
  else $('cGoal').textContent=n>=t?(n===t?'Target hari ini tercapai. Alhamdulillah!':'Target tercapai · lebih '+(n-t)):'';
- $('cFav').hidden=$('cEdit').hidden=!!set;$('cUndo').textContent=set?'− Tolak 1':'− Tolak 1';$('cReset').textContent=set?'Mula semula set':'Set semula hari ini';
+ $('cFav').hidden=$('cEdit').hidden=$('cAddN').hidden=!!set;$('cUndo').textContent=set?'− Tolak 1':'− Tolak 1';$('cReset').textContent=set?'Mula semula set':'Set semula hari ini';
  $('cFav').innerHTML=`<span style="font-size:22px;color:${cur.fav?'var(--gold)':'var(--mute)'}">${cur.fav?'★':'☆'}</span>`;
  $('cFav').setAttribute('aria-label',cur.fav?'Buang dari kegemaran':'Tambah ke kegemaran')}
 function tap(){if(!cur)return;
@@ -636,6 +638,20 @@ $('cUndo').onclick=()=>{if(!cur)return;if(set){if(set.c>0){set.c--;setCnt(cur.id
 $('cReset').onclick=()=>{if(set){set.i=0;set.c=0;cur=stepZ();drawC();return}confirmBox('Set semula kiraan hari ini untuk zikir ini?','Set semula',()=>{setCnt(cur.id,0);drawC()})};
 $('cFav').onclick=()=>{cur.fav=!cur.fav;save();drawC()};
 $('cInfo').onclick=()=>info(cur);
+$('cAddN').onclick=()=>{if(!cur||set)return;const z=cur,tk=today();
+ show(`<h2>Isi jumlah zikir</h2><p style="margin:0 0 4px"><b>${esc(z.rumi.split(/[:,]/)[0])}</b></p><p class="note" style="border:0;margin:0 0 8px">Untuk zikir yang dibaca tanpa menekan app, contohnya dengan tasbih biasa atau jari.</p>
+ <form id="anF"><label for="anN">Jumlah dibaca</label><input id="anN" type="number" inputmode="numeric" min="1" max="100000" placeholder="contoh 33" required>
+ <div class="qk">${[10,33,100,z.target].filter((v,i,a)=>v>0&&a.indexOf(v)===i).map(v=>`<button type="button" class="btn" data-qn="${v}">${v===z.target?'Target ('+v+')':'+'+v}</button>`).join('')}</div>
+ <label for="anD">Tarikh</label><input id="anD" type="date" max="${tk}" value="${tk}">
+ <label class="toggle" style="margin-top:12px"><input type="checkbox" id="anR">Ganti jumlah tarikh itu (bukan tambah)</label>
+ <p class="note" id="anInfo" style="border:0;margin:8px 0 0"></p>
+ <div class="row"><button type="button" class="btn" data-close>Batal</button><button class="btn pri">Simpan</button></div></form>`);
+ const inf=()=>{const d=$('anD').value||tk,c=(st.days[d]||{})[z.id]||0,n=parseInt($('anN').value,10)||0,rep=$('anR').checked;$('anInfo').textContent=`Kiraan ${d===tk?'hari ini':d}: ${c} → ${rep?n:c+n} / ${z.target}`};
+ ['anN','anD','anR'].forEach(i=>$(i).oninput=$(i).onchange=inf);inf();
+ pane.querySelectorAll('[data-qn]').forEach(b=>b.onclick=()=>{$('anN').value=b.dataset.qn;inf()});
+ $('anF').onsubmit=e=>{e.preventDefault();const n=parseInt($('anN').value,10),d=$('anD').value||tk;if(!(n>=1&&n<=100000)){toast('Masukkan jumlah 1–100000');return}if(d>tk){toast('Tarikh tidak boleh pada masa depan');return}
+  const D=st.days[d]=st.days[d]||{},before=D[z.id]||0;D[z.id]=$('anR').checked?n:before+n;save();dlg.close();
+  if(d===tk){drawC();if(before<z.target&&D[z.id]>=z.target){vib([60,60,180]);celebrate()}}toast(`${d===tk?'Hari ini':d}: ${D[z.id]} / ${z.target}`)}};
 $('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
 $('list').addEventListener('click',async e=>{const dc=e.target.closest('[data-dc]');if(dc){dcat=dc.dataset.dc;render();$('list').scrollIntoView({block:'start'});const on=$('list').querySelector('.dchips [aria-pressed=true]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});return}const c=e.target.closest('[data-doa]');if(c){const d=DOA[+c.dataset.doa];try{await navigator.clipboard.writeText(d.ar+'\n'+d.rumi+'\n'+d.mk);toast('Doa disalin')}catch(er){toast('Tak dapat salin')}return}const su=e.target.closest('[data-sur]');if(su){openSur(+su.dataset.sur,+(su.dataset.ay||1));return}const sc=e.target.closest('[data-set]');if(sc){openSet(sc.dataset.set);return}const b=e.target.closest('.item');if(b)openC(b.dataset.id)});
