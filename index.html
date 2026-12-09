@@ -769,7 +769,7 @@ function renderAcct(){const A=$('acct');if(!A)return;
  $('aFgt').onclick=()=>go(e=>FB.U.sendPasswordResetEmail(FB.auth,e),'Emel set semula kata laluan dihantar')}
 if(sy.on)fbInit().catch(()=>{syMsg='Tak dapat muat Firebase (tiada internet?)'});
 render();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='activated'&&navigator.serviceWorker.controller)toast('Versi baru dipasang. Tutup & buka semula app.')})})}).catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='activated'&&navigator.serviceWorker.controller)toast('Versi baru dipasang. Tutup & buka semula app.')})})}).catch(()=>{});
 }
 </script>
 </body>
