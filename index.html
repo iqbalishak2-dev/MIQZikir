@@ -70,6 +70,7 @@ h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
 .dchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.dchips::-webkit-scrollbar{display:none}.dchips button{flex:none;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-size:13.5px;color:var(--mute);min-height:40px}.dchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .doa .ar{white-space:pre-line}
 .qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qk .btn{min-height:40px;padding:0 12px;font-size:14px}
+.bfile{display:inline-flex;align-items:center;margin-top:8px;font-size:15px;font-weight:600;cursor:pointer;min-height:44px}
 .dhead{font-size:18px;margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .doa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .doa h3{margin:0 0 6px;font-size:16px}
@@ -713,13 +714,18 @@ function settings(){const days=Object.keys(st.days).length,R=st.rem;
  <label for="rHaj">Waktu doa hajat</label><input type="time" id="rHaj" value="${esc(R.hajat||'06:15')}">
  <a class="gcal" id="gHaj" href="#" target="_blank" rel="noopener">＋ Doa hajat ke Google Calendar (setiap hari)</a>
  <h2 style="display:flex;align-items:center;gap:8px;margin-top:24px"><img class="ico" style="width:32px;height:32px" src="assets/rehal.webp" alt="">Backup data</h2><p>Data disimpan dalam browser ini (${st.zikir.length} zikir, rekod ${days} hari)${fbUser?' dan disync ke akaun awak':'. Log masuk di atas supaya data selamat dan sama di fon dan tablet. Atau salin backup dan simpan di WhatsApp/Nota'}.</p>
- <div class="row" style="justify-content:flex-start"><button class="btn pri" id="bCopy">Salin backup</button></div>
+ <div class="row" style="justify-content:flex-start"><button class="btn pri" id="bCopy">Salin backup</button><button class="btn" id="bDl">⬇ Muat turun fail JSON</button><button class="btn" id="bShare" hidden>↗ Kongsi fail ke Drive/WhatsApp</button></div>
+ <label class="btn bfile" for="bFile">📂 Pulihkan dari fail JSON</label><input type="file" id="bFile" accept=".json,application/json" hidden>
  <label for="bIn">Pulihkan: tampal teks backup di sini</label><textarea id="bIn" placeholder='{"zikir":[...]}'></textarea>
  <div class="row"><button class="btn" data-close>Tutup</button><button class="btn" id="bRes">Pulihkan</button></div>
  <p class="note">Senarai asas mengandungi 15 zikir dari hadis sahih beserta rujukan. Sila semak dengan ustaz.</p>`);
  const upd=()=>{R.on=$('rOn').checked;R.hOn=$('rHOn').checked;if($('rHaj').value)R.hajat=$('rHaj').value;$('gHaj').href=gcal('hajat',R.hajat,'Doa hajat — Zikirku','Masa untuk berdoa bagi hajat-hajat awak. Mulakan dengan puji Allah dan selawat.');if($('rPagi').value)R.pagi=$('rPagi').value;if($('rPetang').value)R.petang=$('rPetang').value;save();$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);renderRemind()};
  renderAcct();['rOn','rPagi','rPetang','rHOn','rHaj'].forEach(i=>$(i).onchange=upd);$('gHaj').href=gcal('hajat',R.hajat||'06:15','Doa hajat — Zikirku','Masa untuk berdoa bagi hajat-hajat awak. Mulakan dengan puji Allah dan selawat.');$('gPagi').href=gcal('pagi',R.pagi);$('gPetang').href=gcal('petang',R.petang);
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(st));toast('Backup disalin')}catch(e){$('bIn').value=JSON.stringify(st);$('bIn').select();toast('Salin teks dalam kotak secara manual')}};
+ const bName=()=>'zikirku-backup-'+today()+'.json',bBlob=()=>new Blob([JSON.stringify(st,null,1)],{type:'application/json'});
+ $('bDl').onclick=()=>{try{const u=URL.createObjectURL(bBlob()),a=document.createElement('a');a.href=u;a.download=bName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Fail '+bName()+' dimuat turun')}catch(e){toast('Tak dapat muat turun. Guna Salin backup.')}};
+ try{const f=new File([bBlob()],bName(),{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){$('bShare').hidden=false;$('bShare').onclick=async()=>{try{await navigator.share({files:[new File([bBlob()],bName(),{type:'application/json'})],title:'Backup Zikirku'})}catch(e){}}}}catch(e){}
+ $('bFile').onchange=async()=>{const f=$('bFile').files[0];if(!f)return;try{$('bIn').value=await f.text();$('bRes').click()}catch(e){toast('Tak dapat baca fail')}$('bFile').value=''};
  $('bRes').onclick=()=>{try{const d=JSON.parse($('bIn').value);if(!Array.isArray(d.zikir))throw 0;
   d.zikir=d.zikir.filter(z=>z&&z.id&&z.rumi).map(z=>({id:String(z.id),ar:String(z.ar||''),rumi:String(z.rumi),maksud:String(z.maksud||''),kel:String(z.kel||''),src:String(z.src||''),target:Math.max(1,parseInt(z.target,10)||1),fav:!!z.fav}));
   st={zikir:d.zikir,days:d.days&&typeof d.days==='object'?d.days:{},seeded:SEED.map(z=>z.id),rem:d.rem&&typeof d.rem==='object'?{on:!!d.rem.on,pagi:String(d.rem.pagi||'06:30'),petang:String(d.rem.petang||'18:30'),hOn:d.rem.hOn!==false,hajat:String(d.rem.hajat||'06:15')}:st.rem,sets:d.sets&&typeof d.sets==='object'?d.sets:{}};
