@@ -456,7 +456,8 @@ const jStart=(n,J)=>QI&&(n===1||QI[n-2]&&QI[n-2].jl!==J);
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 if(!st.rem)st.rem={on:true,pagi:'06:30',petang:'18:30'};if(st.rem.hajat===undefined){st.rem.hajat='06:15';st.rem.hOn=true}if(!st.sets)st.sets={};
 const cnt=id=>(st.days[day]||{})[id]||0;
-function setCnt(id,n){(st.days[day]=st.days[day]||{})[id]=Math.max(0,n);save()}
+const stamp=(d,id)=>{((st.dt=st.dt||{})[d]=st.dt[d]||{})[id]=Date.now()};
+function setCnt(id,n){(st.days[day]=st.days[day]||{})[id]=Math.max(0,n);stamp(day,id);save()}
 function ring(p,r){const c=2*Math.PI*r;return `<svg class="mini" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--ring)" stroke-width="5"/><circle cx="26" cy="26" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--gold)'}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-Math.min(p,1))).toFixed(1)}"/>${p>=1?'<path d="M19 26l5 5 9-10" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`}
 function render(){
  if(today()!==day)day=today();
@@ -652,7 +653,7 @@ $('cAddN').onclick=()=>{if(!cur||set)return;const z=cur,tk=today();
  ['anN','anD','anR'].forEach(i=>$(i).oninput=$(i).onchange=inf);inf();
  pane.querySelectorAll('[data-qn]').forEach(b=>b.onclick=()=>{$('anN').value=b.dataset.qn;inf()});
  $('anF').onsubmit=e=>{e.preventDefault();const n=parseInt($('anN').value,10),d=$('anD').value||tk;if(!(n>=1&&n<=100000)){toast('Masukkan jumlah 1–100000');return}if(d>tk){toast('Tarikh tidak boleh pada masa depan');return}
-  const D=st.days[d]=st.days[d]||{},before=D[z.id]||0;D[z.id]=$('anR').checked?n:before+n;save();dlg.close();
+  const D=st.days[d]=st.days[d]||{},before=D[z.id]||0;D[z.id]=$('anR').checked?n:before+n;stamp(d,z.id);save();dlg.close();
   if(d===tk){drawC();if(before<z.target&&D[z.id]>=z.target){vib([60,60,180]);celebrate()}}toast(`${d===tk?'Hari ini':d}: ${D[z.id]} / ${z.target}`)}};
 $('btnHist').onclick=()=>history_(null,null);
 $('cEdit').onclick=()=>form(cur);
@@ -734,12 +735,13 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur)drawC();else render();if(fbUser&&sy.dirty)push()}});
 function fix(o){if(!o||!Array.isArray(o.zikir))o={zikir:SEED.map(z=>({...z})),seeded:SEED.map(z=>z.id)};for(const k of ['days','sets','qRead'])if(!o[k]||typeof o[k]!=='object')o[k]={};
  if(!Array.isArray(o.seeded))o.seeded=[];if(!o.qK)o.qK={c:0,pages:[]};if(!o.qTarget)o.qTarget=4;if(!Array.isArray(o.qFav))o.qFav=['18','67','32','2:285','112','1','36','56'];if(!o.rem)o.rem={on:true,pagi:'06:30',petang:'18:30'};return o}
-// Gabung dua salinan (fon & tablet): kiraan ambil yang tertinggi, rekod bacaan dicantum, tetapan ikut salinan terbaru
+// Gabung dua salinan (fon & tablet): kiraan ikut perubahan terbaru (termasuk reset/batal; data lama tanpa masa: ambil tertinggi), rekod bacaan dicantum, tetapan ikut salinan terbaru
 function merge(a,b){const[N,O]=(a.mt||0)>=(b.mt||0)?[a,b]:[b,a],m=JSON.parse(JSON.stringify(N));
  const del=new Set([...(a.zdel||[]),...(b.zdel||[])]),ids=new Set(m.zikir.map(z=>z.id));
  for(const z of O.zikir||[])if(!ids.has(z.id))m.zikir.push(z);m.zikir=m.zikir.filter(z=>!del.has(z.id));m.zdel=[...del];
  m.seeded=[...new Set([...(m.seeded||[]),...(O.seeded||[])])];
- for(const[k,f]of[['days',(x,y)=>Math.max(+x||0,+y||0)],['sets',(x,y)=>x||y]]){m[k]=m[k]||{};for(const d in O[k]||{}){const r=m[k][d]=m[k][d]||{};for(const i in O[k][d])r[i]=f(r[i],O[k][d][i])}}
+ {const A=a.days||{},B=b.days||{},TA=a.dt||{},TB=b.dt||{};m.days={};m.dt={};for(const d of new Set([...Object.keys(A),...Object.keys(B)])){const ra=A[d]||{},rb=B[d]||{},r=m.days[d]={};for(const i of new Set([...Object.keys(ra),...Object.keys(rb)])){const ta=(TA[d]||{})[i]||0,tb=(TB[d]||{})[i]||0,va=+ra[i]||0,vb=+rb[i]||0;r[i]=ta||tb?(ta>=tb?va:vb):Math.max(va,vb);const t=Math.max(ta,tb);if(t)(m.dt[d]=m.dt[d]||{})[i]=t}}}
+ for(const[k,f]of[['sets',(x,y)=>x||y]]){m[k]=m[k]||{};for(const d in O[k]||{}){const r=m[k][d]=m[k][d]||{};for(const i in O[k][d])r[i]=f(r[i],O[k][d][i])}}
  m.qRead=m.qRead||{};for(const d in O.qRead||{})m.qRead[d]=[...new Set([...(m.qRead[d]||[]),...O.qRead[d]])];
  const ka=m.qK||{c:0,pages:[]},kb=O.qK||{c:0,pages:[]};m.qK=ka.c>kb.c?ka:kb.c>ka.c?kb:{c:ka.c,pages:[...new Set([...ka.pages,...kb.pages])]};
  const mk=new Map();for(const x of[...(O.qMarks||[]),...(m.qMarks||[])])mk.set(x.s+':'+x.a,x);if(mk.size)m.qMarks=[...mk.values()];
