@@ -249,11 +249,15 @@ button:active:not(:disabled){transform:scale(.93);transition-duration:.1s}
 .item:active,.sur:active,.setc:active,.qstat:active,.qmus:active,.qcont:active,.qmk:active,.pgdone:active,.pil:active{transform:scale(.98)!important}
 .dial.pulse{animation:p .32s ease-out}
 @keyframes p{30%{transform:scale(.95)}65%{transform:scale(1.02)}}
+.bd{transform-origin:100px 100px;animation:manik .38s cubic-bezier(.34,1.2,.64,1)}
+.bb{transform-box:fill-box;transform-origin:center;animation:manikb .26s ease-out}
+@keyframes manik{from{transform:rotate(55deg)}}
+@keyframes manikb{45%{transform:scale(1.45)}}
 .counter.on,.qpage.on,.reader.on{animation:masuk .22s ease-out}
 dialog[open]{animation:naik .32s cubic-bezier(.34,1.3,.64,1)}
 @keyframes masuk{from{opacity:0}}
 @keyframes naik{from{opacity:0;transform:translateY(24px) scale(.97)}}
-@media(prefers-reduced-motion:reduce){.dial.pulse,.counter.on,.qpage.on,.reader.on,dialog[open]{animation:none}.sum .bar i,button{transition:none}button:active:not(:disabled){transform:none!important}}
+@media(prefers-reduced-motion:reduce){.dial.pulse,.bd,.bb,.counter.on,.qpage.on,.reader.on,dialog[open]{animation:none}.sum .bar i,button{transition:none}button:active:not(:disabled){transform:none!important}}
 </style>
 </head>
 <body>
@@ -628,12 +632,12 @@ function hideC(){$('counter').classList.remove('on');document.body.style.overflo
 function closeC(){if(location.hash==='#kaunter')history.back();else hideC()}
 window.addEventListener('hashchange',()=>{const h=location.hash;if(h!=='#panel'&&dlg.open)dlg.close();if(h!=='#kaunter'&&h!=='#panel'&&cur)hideC();if(h!=='#quran'&&h!=='#panel'&&(qOpen||qPg))hideR();if(h!=='#alquran'&&h!=='#quran'&&h!=='#panel'&&qpOpen)hideQP();if(h!=='#hajat'&&h!=='#panel'&&hpOpen)hideHP()});
 if(['#kaunter','#panel','#quran','#alquran','#hajat'].includes(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-function drawC(){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
+function drawC(mv){if(today()!==day)day=today();const n=set?set.c:cnt(cur.id),t=cur.target||1,p=Math.min(n/t,1);
  $('cAr').textContent=cur.ar;$('cAr').style.fontSize=cur.ar.length>90?'22px':'';$('cRm').style.fontSize=(cur.maksud||cur.rumi).length>120?'14px':'';$('cKel').innerHTML=cur.kel?'<b>Manfaat:</b> '+esc(cur.kel):'';$('cSrc').textContent=cur.src||'';$('cRm').textContent=cur.maksud||cur.rumi;$('cN').textContent=n;$('cT').textContent='/ '+cur.target;
- const B=Math.min(t,33),f=n>=t?B:Math.floor(p*B),br=Math.min(8,Math.PI*88/B*.62);let g='';
+ const B=Math.min(t,33),f=n>=t?B:Math.floor(p*B),br=Math.min(8,Math.PI*88/B*.62),f0=n-1>=t?B:Math.floor(Math.max(n-1,0)/t*B);let g='',top='';
  for(let i=0;i<B;i++){const an=-Math.PI/2+(i+.5)/B*2*Math.PI,x=(100+88*Math.cos(an)).toFixed(1),y=(100+88*Math.sin(an)).toFixed(1),on=i<f,last=on&&i===f-1&&n<t;
-  g+=`<circle cx="${x}" cy="${y}" r="${(last?br*1.25:br).toFixed(1)}" fill="${on?(n>=t?'var(--ok)':'var(--gold)'):'var(--ring)'}" stroke="${on?'none':'var(--line)'}" stroke-width="1"/>`}
- $('beads').innerHTML=g;
+  const mk=mv===1&&n<=t&&i===f-1?(f>f0?'bd':'bb'):'',c=`<circle${mk?` class="${mk}"`:''} cx="${x}" cy="${y}" r="${(last?br*1.25:br).toFixed(1)}" fill="${on?(n>=t?'var(--ok)':'var(--gold)'):'var(--ring)'}" stroke="${on?'none':'var(--line)'}" stroke-width="1"/>`;if(mk)top=c;else g+=c}
+ $('beads').innerHTML=g+top;
  if(set){const nx=set.def.steps[set.i+1];$('cGoal').textContent=`${set.def.t} · langkah ${set.i+1}/${set.def.steps.length}`+(n>=t?' · selesai':nx?` · seterusnya: ${(st.zikir.find(x=>x.id===nx[0])||SEED.find(x=>x.id===nx[0])||{rumi:''}).rumi.split(':')[0]}`:'')}
  else $('cGoal').textContent=n>=t?(n===t?'Target hari ini tercapai. Alhamdulillah!':'Target tercapai · lebih '+(n-t)):'';
  $('cFav').hidden=$('cEdit').hidden=$('cAddN').hidden=!!set;$('cUndo').textContent=set?'− Tolak 1':'− Tolak 1';$('cReset').textContent=set?'Mula semula set':'Set semula hari ini';
@@ -643,10 +647,10 @@ function tap(){if(!cur)return;
  if(set){if(set.c>=cur.target)return;setCnt(cur.id,cnt(cur.id)+1);set.c++;
   if(set.c===cur.target){if(set.i<set.def.steps.length-1){vib([40,40,80]);set.i++;set.c=0;cur=stepZ();toast('Seterusnya: '+cur.rumi.split(':')[0])}
    else{vib([60,60,180]);(st.sets[day]=st.sets[day]||{})[set.def.id]=1;save();celebrate()}}else vib(15);
-  const d=$('dial');d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');drawC();return}
+  const d=$('dial');d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');drawC(1);return}
  const n=cnt(cur.id)+1;setCnt(cur.id,n);
  if(n===cur.target){vib([60,60,180]);celebrate()}else vib(15);
- const d=$('dial');d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');drawC()}
+ const d=$('dial');d.classList.remove('pulse');void d.offsetWidth;d.classList.add('pulse');drawC(1)}
 function celebrate(){const c=$('cel');c.querySelectorAll('i').forEach(x=>x.remove());
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<10;i++){const a=i/10*2*Math.PI,r=110+((i*37)%50),sp=document.createElement('i');sp.style.setProperty('--x',(Math.cos(a)*r).toFixed(0)+'px');sp.style.setProperty('--y',(Math.sin(a)*r).toFixed(0)+'px');c.appendChild(sp)}
  c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
