@@ -18,8 +18,8 @@
    LAYOUT: satu lajur telefon; senarai hari ini -> skrin kaunter penuh */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f1e6,#0c1f1c);--card:light-dark(#fffdf7,#13302b);--ink:light-dark(#18302c,#efe8d6);
---mute:light-dark(#5e6f69,#a9b8b1);--line:light-dark(#e2d9c4,#244640);--gold:light-dark(#a77b22,#e0b75a);
---deep:light-dark(#0f2e2a,#0f2e2a);--ring:light-dark(#e9e0cb,#1d3e38);--ok:light-dark(#2f7a55,#6fcf97)}
+--mute:light-dark(#43534d,#bccac3);--line:light-dark(#e2d9c4,#244640);--gold:light-dark(#8a6212,#e0b75a);
+--deep:light-dark(#0f2e2a,#0f2e2a);--ring:light-dark(#d6c9a8,#2b544c);--ok:light-dark(#2f7a55,#6fcf97)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -240,10 +240,20 @@ textarea{min-height:76px;resize:vertical}
 /* kesan kaca + sentuhan */
 .hero .icon,.add,.toast,dialog{-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
 .hero .icon{border:1px solid rgb(255 255 255/.7)}
-.add{background:color-mix(in srgb,#e0b75a 78%,transparent);border:1px solid rgb(255 255 255/.45)}
+.add{background:color-mix(in srgb,#e0b75a 58%,transparent);border:1px solid rgb(255 255 255/.45)}
 .toast{background:color-mix(in srgb,var(--ink) 85%,transparent)}
-dialog{background:color-mix(in srgb,var(--card) 86%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+dialog{background:color-mix(in srgb,var(--card) 68%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
 dialog .btn.pri{border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+:root{--kaca:light-dark(rgb(255 255 255/.42),rgb(255 255 255/.075));--tepi:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.16));--kilat:inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.14)),0 6px 18px light-dark(rgb(90 70 20/.1),rgb(0 0 0/.22));
+--latar:radial-gradient(circle 210px at 8% 30%,light-dark(#8fcdb0,#1f7a62),transparent),radial-gradient(circle 230px at 98% 52%,light-dark(#f0c564,#6e4f19),transparent),radial-gradient(circle 240px at 18% 88%,light-dark(#e9b48f,#1c5f74),transparent),radial-gradient(circle 170px at 80% 8%,light-dark(#a9d8c6,#17604f),transparent)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--latar)}
+.counter,.qpage{background:var(--latar),var(--bg)}
+.item,.setc,.doa,.sur,.qstat,.hcard,.hform,.pil,.htabs,.qmarks,.qmus,.qdl,.cbot button{background:var(--kaca);border-color:var(--tepi);box-shadow:var(--kilat)}
+.pil{border-top-color:var(--gold)}.hcard:not(.won){border-inline-start-color:var(--gold)}
+.tabs{position:sticky;top:8px;z-index:2;padding:6px;border-radius:20px;border:1px solid var(--tepi);background:var(--kaca);box-shadow:var(--kilat);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.tabs button{border-color:transparent;color:var(--ink)}
+.dial .c{inset:15%;border-radius:50%;border:1px solid var(--tepi);background:var(--kaca);box-shadow:var(--kilat)}
+dialog::backdrop{background:rgb(0 0 0/.25)}
 button{transition:transform .35s cubic-bezier(.34,1.56,.64,1);touch-action:manipulation}
 button:active:not(:disabled){transform:scale(.93);transition-duration:.1s}
 .item:active,.sur:active,.setc:active,.qstat:active,.qmus:active,.qcont:active,.qmk:active,.pgdone:active,.pil:active{transform:scale(.98)!important}
