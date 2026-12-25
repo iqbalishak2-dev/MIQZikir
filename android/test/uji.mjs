@@ -29,13 +29,15 @@ const js = x => new Promise((r, j) => {
   ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: x, awaitPromise: true, returnByValue: true, userGesture: true } }));
   setTimeout(() => j(Error('tamat masa: ' + x)), 15000);
 });
-const kira = () => js(`(()=>{const s=JSON.parse(localStorage.getItem('zikirku-v1')),k=Object.keys(s.days).sort().pop();return k?(s.days[k].s1||0):0})()`);
+const kira = () => js(`(()=>{const s=JSON.parse(localStorage.getItem('zikirku-v1'))||{days:{}},k=Object.keys(s.days).sort().pop();return k?(s.days[k].s1||0):0})()`);
 const tekan = async (k, n) => { for (let i = n; i > 0; i -= 20) sh('shell input keyevent ' + Array(Math.min(i, 20)).fill(k).join(' ')); await tidur(1500); };
 const vol = () => sh('shell cmd media_session volume --stream 3 --get').match(/volume is (\d+)/)?.[1];
 const foto = n => writeFileSync(`hasil/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7 }));
 const semak = (n, a, b) => { const ok = a === b; if (!ok) gagal++; console.log(`${ok ? 'LULUS' : 'GAGAL'} | ${n} | dapat ${a}, jangka ${b}`); };
 const bukaApp = () => sh(`shell am start -W -n ${PKG}/.MainActivity`);
 try {
+  sh('shell settings put global hide_error_dialogs 1'); await tidur(30000); // biar emulator tenang dahulu
+  sh('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
   bukaApp(); await sambung(); await tidur(3000); foto('1-utama');
   const v0 = vol();
   await js(`openC('s1')`); await tidur(800);
