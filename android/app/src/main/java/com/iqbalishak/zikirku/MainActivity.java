@@ -206,10 +206,12 @@ public class MainActivity extends Activity {
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (!r.isForMainFrame()) return;
+            android.util.Log.w("Zikirku", "Gagal muat: " + e.getErrorCode() + " " + e.getDescription());
             v.loadDataWithBaseURL(URL_APP, "<meta name=viewport content='width=device-width'>"
                     + "<body style='background:#0f2e2a;color:#f6f1e6;font:18px sans-serif;display:grid;place-content:center;text-align:center;min-height:90vh;padding:24px'>"
                     + "<p>Zikirku perlukan internet untuk kali pertama dibuka.</p>"
-                    + "<p><a style='color:#e6c36a' href='" + URL_APP + "'>Cuba lagi</a></p>", "text/html", "utf-8", URL_APP);
+                    + "<p><a style='color:#e6c36a' href='" + URL_APP + "'>Cuba lagi</a></p>"
+                    + "<script>setTimeout(function(){location.replace('" + URL_APP + "')},5000)</script>", "text/html", "utf-8", URL_APP);
         }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             recreate();
