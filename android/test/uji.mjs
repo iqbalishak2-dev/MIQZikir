@@ -6,6 +6,7 @@ const tidur = ms => new Promise(r => setTimeout(r, ms));
 mkdirSync('hasil', { recursive: true });
 let ws, id = 0, gagal = 0;
 async function sambung() {
+  let akhir = '';
   for (let i = 0; i < 60; i++) {
     try {
       const sok = sh('shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g).pop();
@@ -13,11 +14,13 @@ async function sambung() {
       const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page');
       ws = new WebSocket(t.webSocketDebuggerUrl);
       await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+      akhir = await js(`location.href+' | '+document.title+' | '+document.readyState+' | ZK '+typeof ZK+' | zk '+typeof window.__zk+' | '+navigator.userAgent`);
       if (await js('!!window.__zk')) return;
-    } catch (e) {}
+    } catch (e) { akhir = 'ralat: ' + (e.message || e.type || e); }
     await tidur(2000);
   }
-  throw Error('WebView tak dapat disambung');
+  console.log(sh('logcat -d').split('\n').filter(l => /chromium|AndroidRuntime|zikirku/i.test(l)).slice(-40).join('\n'));
+  throw Error('WebView tak dapat disambung: ' + akhir);
 }
 const js = x => new Promise((r, j) => {
   const n = ++id, h = e => { const m = JSON.parse(e.data); if (m.id !== n) return; ws.removeEventListener('message', h);
