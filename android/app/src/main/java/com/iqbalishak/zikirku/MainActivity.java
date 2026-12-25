@@ -13,9 +13,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.MediaStore;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -64,8 +62,7 @@ public class MainActivity extends Activity {
             akar.setOnApplyWindowInsetsListener((v, in) -> {
                 android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                if (hitam) v.setPadding(0, 0, 0, 0);
-                else v.setPadding(i.left, i.top, i.right, i.bottom);
+                v.setPadding(i.left, i.top, i.right, i.bottom);
                 return WindowInsets.CONSUMED;
             });
         }
@@ -137,17 +134,9 @@ public class MainActivity extends Activity {
         getWindow().setAttributes(p);
         if (v) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController c = getWindow().getInsetsController();
-            if (c != null) {
-                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                if (v) c.hide(WindowInsets.Type.systemBars()); else c.show(WindowInsets.Type.systemBars());
-            }
-        } else {
-            getWindow().getDecorView().setSystemUiVisibility(v ? View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
-        }
-        akar.requestApplyInsets();
+        // Bar sistem dihitamkan sahaja; mod skrin penuh memaparkan notis Android yang menelan butang volume
+        getWindow().setStatusBarColor(v ? Color.BLACK : getColor(R.color.hijau));
+        getWindow().setNavigationBarColor(v ? Color.BLACK : getColor(R.color.hijau));
     }
 
     private final class Jambatan {

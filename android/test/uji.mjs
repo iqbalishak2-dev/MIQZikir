@@ -7,7 +7,7 @@ mkdirSync('hasil', { recursive: true });
 let ws, id = 0, gagal = 0;
 async function sambung() {
   let akhir = '';
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 30; i++) {
     try {
       const sok = sh('shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g).pop();
       sh('forward tcp:9333 localabstract:' + sok);
@@ -65,8 +65,8 @@ try {
   await tidur(2000); semak('Backup masuk folder Download', /uji-zikirku/.test(sh('shell ls /sdcard/Download')), true);
   semak('Service worker aktif', await js(`navigator.serviceWorker.ready.then(r=>!!r.active)`), true);
   await js('location.reload()').catch(() => {}); await tidur(6000);
-  sh('shell cmd connectivity airplane-mode enable'); sh('shell svc wifi disable'); sh('shell svc data disable'); await tidur(3000);
-  sh(`shell am force-stop ${PKG}`); await tidur(1000); bukaApp(); await sambung(); await tidur(1500);
+  sh('shell svc wifi disable'); sh('shell svc data disable'); await tidur(3000); console.log('internet dimatikan');
+  sh(`shell am force-stop ${PKG}`); await tidur(1000); bukaApp(); console.log('app dibuka semula'); await sambung(); await tidur(1500);
   semak('Benar-benar offline', await js(`fetch('https://iqbalishak2-dev.github.io/x'+Date.now(),{mode:'no-cors'}).then(()=>false,()=>true)`), true);
   semak('Offline: kiraan kekal', await kira(), 33);
   await js(`openC('s1')`); await tidur(800); await tekan(24, 1);
