@@ -9,7 +9,7 @@ async function sambung() {
   let akhir = '';
   for (let i = 0; i < 30; i++) {
     try {
-      const sok = sh('shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g).pop();
+      const sok = 'webview_devtools_remote_' + sh('shell pidof ' + PKG).split(' ')[0];
       sh('forward tcp:9333 localabstract:' + sok);
       const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page');
       ws = new WebSocket(t.webSocketDebuggerUrl);
@@ -36,7 +36,7 @@ const foto = n => writeFileSync(`hasil/${n}.png`, execSync('adb exec-out screenc
 const semak = (n, a, b) => { const ok = a === b; if (!ok) gagal++; console.log(`${ok ? 'LULUS' : 'GAGAL'} | ${n} | dapat ${a}, jangka ${b}`); };
 const bukaApp = () => sh(`shell am start -W -n ${PKG}/.MainActivity`);
 try {
-  sh('shell settings put global hide_error_dialogs 1'); await tidur(30000); // biar emulator tenang dahulu
+  sh('shell settings put global hide_error_dialogs 1'); sh('shell pm disable-user --user 0 com.google.android.apps.nexuslauncher'); await tidur(30000); // biar emulator tenang dahulu
   bukaApp(); await sambung(); await tidur(3000); foto('1-utama');
   const v0 = vol();
   await js(`openC('s1')`); await tidur(800);
